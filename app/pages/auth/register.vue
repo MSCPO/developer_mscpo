@@ -52,8 +52,9 @@ const HandleRegister = async () => {
       toast.error("该邮箱已被注册");
       return;
     }
-
+    localStorage.setItem("pendingEmail", email);
     toast.success("请检查您的邮箱以验证账户");
+    navigateTo("/auth/login");
   } catch (error: any) {
     console.error("Register failed:", error);
 

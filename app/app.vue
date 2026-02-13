@@ -1,9 +1,7 @@
 <template>
   <Body class="bg-background overscroll-none font-sans antialiased w-screen">
     <NuxtLayout>
-      <KeepAlive>
-        <NuxtPage />
-      </KeepAlive>
+      <NuxtPage />
     </NuxtLayout>
 
     <Toaster position="top-right" richColors />

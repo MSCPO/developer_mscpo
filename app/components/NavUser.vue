@@ -132,7 +132,7 @@ function goToLogin() {
             >
               <Avatar class="h-8 w-8 rounded-lg">
                 <AvatarImage
-                  :src="userProfile.avatar || '/placeholder-avatar.png'"
+                  :src="userProfile.avatar"
                   :alt="userProfile.name"
                 />
                 <AvatarFallback class="rounded-lg">
@@ -161,7 +161,7 @@ function goToLogin() {
               >
                 <Avatar class="h-8 w-8 rounded-lg">
                   <AvatarImage
-                    :src="userProfile.avatar || '/placeholder-avatar.png'"
+                    :src="userProfile.avatar"
                     :alt="userProfile.name"
                   />
                   <AvatarFallback class="rounded-lg">

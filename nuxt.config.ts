@@ -3,10 +3,12 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-05-15",
+  nitro: {
+    preset: 'cloudflare_module'
+  },
   devtools: { enabled: true },
   modules: [
     "shadcn-nuxt",
-    "@nuxthub/core",
     "@nuxtjs/color-mode",
     "@nuxtjs/mdc",
     "@nuxtjs/supabase",

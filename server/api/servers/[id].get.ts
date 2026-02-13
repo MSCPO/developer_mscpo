@@ -1,0 +1,110 @@
+// server/api/servers/[id].get.ts
+import { serverSupabaseClient } from "#supabase/server";
+
+export default defineEventHandler(async (event) => {
+  try {
+    const id = getRouterParam(event, "id");
+    const client = await serverSupabaseClient(event);
+
+    const { data: server, error } = await client
+      .from("servers")
+      .select(
+        `
+        id,
+        name,
+        description,
+        ip_address,
+        port,
+        version,
+        server_type,
+        authentication,
+        tags,
+        banner_url,
+        website_url,
+        created_at,
+        server_views(count),
+        server_favorites(count),
+        server_votes(count)
+      `,
+      )
+      .eq("id", id)
+      .eq("status", "approved")
+      .single();
+
+    if (error) throw error;
+    if (!server) {
+      return {
+        success: false,
+        error: "服务器不存在或未通过审核",
+      };
+    }
+
+    const { data: votes } = await client
+      .from("server_votes")
+      .select("vote_type")
+      .eq("server_id", id);
+
+    const upvotes = votes?.filter((v) => v.vote_type === "upvote").length || 0;
+    const downvotes =
+      votes?.filter((v) => v.vote_type === "downvote").length || 0;
+
+    const { data: comments } = await client
+      .from("server_comments_detail")
+      .select("*")
+      .eq("server_id", id)
+      .eq("is_hidden", false)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    await client.from("server_views").insert({
+      server_id: id,
+      ip_address: event.node.req.socket.remoteAddress,
+      user_agent: event.node.req.headers["user-agent"],
+    });
+
+    return {
+      success: true,
+      data: {
+        id: server.id,
+        name: server.name,
+        description: server.description,
+        ip: server.ip_address,
+        port: server.port,
+        version: server.version,
+        type: server.server_type,
+        authentication: server.authentication, // 新增认证方式
+        tags: server.tags || [],
+        banner: server.banner_url,
+        website: server.website_url,
+        stats: {
+          views: server.server_views?.[0]?.count || 0,
+          favorites: server.server_favorites?.[0]?.count || 0,
+          votes: {
+            total: upvotes + downvotes,
+            up: upvotes,
+            down: downvotes,
+            score: upvotes - downvotes,
+          },
+        },
+        comments:
+          comments?.map((c) => ({
+            id: c.id,
+            content: c.content,
+            createdAt: c.created_at,
+            user: {
+              id: c.user_id,
+              username: c.username || "用户",
+              avatar: c.avatar_url || null,
+            },
+          })) || [],
+        createdAt: server.created_at,
+      },
+    };
+  } catch (error: any) {
+    console.error("获取服务器详情失败:", error);
+    return {
+      success: false,
+      error: error.message || "获取服务器详情失败",
+    };
+  }
+});
