@@ -1,5 +1,7 @@
 <template>
-  <Body class="bg-background overscroll-none font-sans antialiased w-screen">
+  <Body
+    class="bg-background max-w-lvw overflow-x-hidden overscroll-none font-sans antialiased w-screen"
+  >
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

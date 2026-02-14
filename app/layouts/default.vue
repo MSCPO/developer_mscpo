@@ -1,7 +1,7 @@
 <template>
   <SidebarProvider>
     <AppSidebar />
-    <SidebarInset class="">
+    <SidebarInset>
       <header
         class="sticky inset-x-0 top-0 isolate z-10 flex shrink-0 items-center gap-2 pt-2"
       >

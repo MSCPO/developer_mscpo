@@ -16,12 +16,15 @@ import {
   Settings,
   BarChart3,
   MessageSquare,
+  ThumbsUp,
+  ThumbsDown,
   Heart,
   Star,
   Users,
   Tag,
   Calendar,
   X,
+  Trash,
   Shield,
   Loader2,
 } from "lucide-vue-next";
@@ -383,7 +386,7 @@ onMounted(() => {
 
     <div v-else-if="server" class="space-y-6">
       <!-- 顶部导航 -->
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between">
         <div class="flex items-center gap-2">
           <Button variant="ghost" size="sm" @click="router.push('/servers')">
             <ChevronLeft class="h-4 w-4 mr-1" />
@@ -412,7 +415,7 @@ onMounted(() => {
 
       <!-- 服务器状态卡片 -->
       <Card>
-        <CardContent class="p-6 w-full">
+        <CardContent class="w-full">
           <div class="flex flex-col lg:flex-row items-start gap-6">
             <!-- 服务器图标 -->
             <div class="flex-shrink-0">
@@ -444,7 +447,7 @@ onMounted(() => {
                   {{ statusConfig[server.status]?.label }}
                 </Badge>
               </div>
-              <div class="flex items-center gap-4 text-sm">
+              <div class="flex flex-col items-start gap-4 text-sm">
                 <span class="font-mono bg-muted px-3 py-1.5 rounded">
                   {{ server.ip_address }}:{{ server.port }}
                 </span>
@@ -485,7 +488,7 @@ onMounted(() => {
               </div>
             </div>
 
-            <!-- 快速统计 -->
+            <!-- 快速统计 
             <div class="flex gap-6 lg:border-l lg:pl-6">
               <div class="text-center">
                 <div class="text-2xl font-bold">{{ stats.views }}</div>
@@ -501,7 +504,7 @@ onMounted(() => {
                 </div>
                 <div class="text-xs text-muted-foreground">净好评</div>
               </div>
-            </div>
+            </div>-->
           </div>
         </CardContent>
       </Card>
@@ -690,6 +693,35 @@ onMounted(() => {
                     <Copy class="h-4 w-4 mr-2" />
                     复制服务器地址
                   </Button>
+                  <!-- <AlertDialog>
+    <AlertDialogTrigger as-child>
+     
+                  <Button
+                    class="w-full justify-start"
+                    variant="destructive"
+                  >
+                    <Trash class="h-4 w-4 mr-2" />
+                    删除服务器
+                  </Button>
+                  </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>你确定要执行此操作吗？</AlertDialogTitle>
+        <AlertDialogDescription>
+         <p>此操作不可逆！！！！！</p>
+         <p>此服务器将会被设置为 <Badge class="bg-gray-100 text-gray-800"><Shield />已暂停</Badge> 状态</p>
+         <p>用户将无法看到此服务器相关内容</p>
+         <p>此服务器将会在30天后自动删除</p>
+        </AlertDialogDescription>
+         <div class="text-red-500">若要继续操作，请输入</div>
+         <Input placeholder="确认删除" />
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+         <AlertDialogCancel>Cancel</AlertDialogCancel>
+        <AlertDialogAction>Continue</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog> -->
                 </CardContent>
               </Card>
             </div>

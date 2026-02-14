@@ -10,6 +10,13 @@ import {
   Globe,
   Tag,
   Image,
+  Coffee,
+  Pickaxe,
+  GitPullRequestDraft,
+  Wifi,
+  WifiOff,
+  UserRoundKey,
+  FingerprintPattern,
 } from "lucide-vue-next";
 
 definePageMeta({
@@ -53,9 +60,9 @@ const handleIconError = (e: Event) => {
 
 // 服务器类型选项
 const serverTypes = [
-  { value: "java", label: "JAVA版", icon: "☕️" },
-  { value: "bedrock", label: "基岩版", icon: "📱" },
-  { value: "geyser", label: "互通", icon: "🔁" },
+  { value: "java", label: "JAVA版", icon: Coffee },
+  { value: "bedrock", label: "基岩版", icon: Pickaxe },
+  { value: "geyser", label: "互通", icon: GitPullRequestDraft },
 ];
 
 // 服务器版本选项
@@ -104,25 +111,25 @@ const authenticationTypes = [
   {
     value: "online",
     label: "正版登录",
-    icon: "🔐",
+    icon: Wifi,
     description: "仅允许正版玩家进入",
   },
   {
     value: "offline",
     label: "离线登录",
-    icon: "🔓",
+    icon: WifiOff,
     description: "允许非正版玩家进入",
   },
   {
     value: "yggdrasil",
     label: "外置登录",
-    icon: "🔑",
+    icon: UserRoundKey,
     description: "支持外置认证系统",
   },
   {
     value: "oauth",
     label: "第三方登录",
-    icon: "🌐",
+    icon: FingerprintPattern,
     description: "支持OAuth第三方认证",
   },
 ];
@@ -215,7 +222,6 @@ const validateForm = () => {
     isValid = false;
   }
 
-  // 验证IP地址
   const ipPattern =
     /^(\d{1,3}\.){3}\d{1,3}$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
   if (!formData.value.ip_address.trim()) {
@@ -327,9 +333,10 @@ const nextStep = () => {
       isValid = false;
     }
 
-    // 验证IP地址
     const ipPattern =
       /^(\d{1,3}\.){3}\d{1,3}$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
+
+    // 验证IP地址
     if (!formData.value.ip_address.trim()) {
       errors.value.ip_address = "服务器IP不能为空";
       return;
@@ -357,7 +364,7 @@ onMounted(() => {
 <template>
   <!-- 页面标题 -->
   <div class="mb-4 mt-2">
-    <h1 class="text-2xl font-semibold">提交你的服务器</h1>
+    <h1 class="text-2xl font-semibold">提交新的服务器</h1>
     <p class="text-muted-foreground mt-2">
       填写服务器信息，提交后我们将尽快审核。审核通过后即可在列表中展示。
     </p>
@@ -494,12 +501,12 @@ onMounted(() => {
                 variant="outline"
                 class="justify-start"
                 :class="{
-                  'border-primary bg-primary/10':
+                  'border-primary border bg-primary/10 dark:border-primary dark:bg-primary/10':
                     formData.server_type === type.value,
                 }"
                 @click="formData.server_type = type.value"
               >
-                <span class="mr-2">{{ type.icon }}</span>
+                <component :is="type.icon" />
                 {{ type.label }}
               </Button>
             </div>
@@ -515,15 +522,15 @@ onMounted(() => {
                 variant="outline"
                 class="justify-start h-auto py-3"
                 :class="{
-                  'border-primary bg-primary/10':
+                  'border-primary bg-primary/10 dark:border-primary dark:bg-primary/10':
                     formData.authentication === type.value,
                 }"
                 @click="formData.authentication = type.value"
               >
                 <div class="flex flex-col items-start">
                   <div class="flex items-center">
-                    <span class="mr-2">{{ type.icon }}</span>
-                    <span class="font-medium">{{ type.label }}</span>
+                    <component :is="type.icon" />
+                    <span class="ml-1 font-medium">{{ type.label }}</span>
                   </div>
                   <span class="text-xs text-muted-foreground mt-1">{{
                     type.description
