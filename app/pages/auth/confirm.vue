@@ -26,10 +26,9 @@ watch(
       // 清除缓存邮箱
       localStorage.removeItem("pendingEmail");
 
-      // 2秒后跳转
       setTimeout(() => {
         navigateTo("/");
-      }, 2000);
+      }, 5000);
     }
   },
   { immediate: true },

@@ -19,6 +19,8 @@ export default defineEventHandler(async (event) => {
         server_type,
         authentication,
         tags,
+        icon_url,
+        gallery,
         banner_url,
         website_url,
         created_at,
@@ -70,10 +72,12 @@ export default defineEventHandler(async (event) => {
         description: server.description,
         ip: server.ip_address,
         port: server.port,
-        version: server.version,
+        version: server.version || [],
         type: server.server_type,
-        authentication: server.authentication, // 新增认证方式
+        authentication: server.authentication,
         tags: server.tags || [],
+        icon: server.icon_url, // 服务器图标
+        gallery: server.gallery || [], // 画廊图片数组
         banner: server.banner_url,
         website: server.website_url,
         stats: {

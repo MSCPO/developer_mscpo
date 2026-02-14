@@ -35,6 +35,7 @@ const HandleLogin = async () => {
     if (error) throw error;
 
     toast.success("登录成功，正在跳转...");
+    navigateTo("/");
   } catch (error: any) {
     console.error("Login failed:", error);
 

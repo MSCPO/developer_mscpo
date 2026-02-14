@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SidebarProps } from "@/components/ui/sidebar";
 
-import { House, Server, List } from "lucide-vue-next";
+import { House, Server, List, Plus } from "lucide-vue-next";
 import NavMain from "@/components/NavMain.vue";
 import NavUser from "@/components/NavUser.vue";
 import ProjectSwitcher from "@/components/ProjectSwitcher.vue";
@@ -22,6 +22,10 @@ const projects = [
     route: "/",
     logo: MSCPOIcon,
   },
+  {
+    name: "MCJPG",
+    route: "/mcjpg",
+  },
 ];
 
 type NavItem = {
@@ -39,14 +43,19 @@ const projectNavItems: { [key: string]: NavItem[] } = {
       icon: House,
     },
     {
-      title: "Servers",
+      title: "服务器",
       url: "/servers",
       icon: Server,
       items: [
         {
-          title: "Server Lists",
+          title: "服务器列表",
           url: "/servers",
           icon: List,
+        },
+        {
+          title: "提交服务器",
+          url: "/servers/create",
+          icon: Plus,
         },
       ],
     },

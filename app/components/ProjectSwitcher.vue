@@ -48,7 +48,7 @@ const activeProject = computed(() => {
             class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
           >
             <div
-              class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
+              class="flex aspect-square size-8 items-center justify-center rounded-lg border text-sidebar-primary-foreground"
             >
               <img
                 :src="activeProject.logo"

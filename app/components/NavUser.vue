@@ -181,7 +181,7 @@ function goToLogin() {
 
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem @click="router.push('/account')">
+              <DropdownMenuItem @click="router.push('/profile')">
                 <BadgeCheck class="mr-2 size-4" />
                 账户信息
               </DropdownMenuItem>

@@ -10,6 +10,8 @@ import {
   XCircle,
   Clock,
   Server,
+  AlertCircle,
+  Shield,
 } from "lucide-vue-next";
 
 definePageMeta({
@@ -27,9 +29,7 @@ const deleteDialogOpen = ref(false);
 const deleting = ref(false);
 const selectedServerId = ref<string | null>(null);
 
-// =============================
 // 获取当前登录用户
-// =============================
 const getCurrentUser = async () => {
   const { data, error } = await supabase.auth.getUser();
 
@@ -42,9 +42,7 @@ const getCurrentUser = async () => {
   return data.user;
 };
 
-// =============================
 // 获取我的服务器
-// =============================
 const fetchMyServers = async () => {
   loading.value = true;
 
@@ -54,7 +52,13 @@ const fetchMyServers = async () => {
 
     const { data, error } = await supabase
       .from("servers")
-      .select("*")
+      .select(
+        `*,
+            server_views(count),
+            server_favorites(count),
+            server_votes(count)
+      `,
+      )
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false });
 
@@ -66,42 +70,6 @@ const fetchMyServers = async () => {
     toast.error("加载失败，请重试");
   } finally {
     loading.value = false;
-  }
-};
-
-// =============================
-// 删除服务器
-// =============================
-const deleteServer = async () => {
-  if (!selectedServerId.value) return;
-
-  deleting.value = true;
-
-  try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { error } = await supabase
-      .from("servers")
-      .delete()
-      .eq("id", selectedServerId.value)
-      .eq("owner_id", user.id);
-
-    if (error) throw error;
-
-    toast.success("服务器已删除");
-
-    deleteDialogOpen.value = false;
-    selectedServerId.value = null;
-
-    await fetchMyServers();
-  } catch (error) {
-    console.error(error);
-    toast.error("删除失败，请重试");
-  } finally {
-    deleting.value = false;
   }
 };
 
@@ -142,8 +110,12 @@ const statusBadge = (status: string) => {
     approved: { variant: "success", icon: CheckCircle, text: "已通过" },
     pending: { variant: "warning", icon: Clock, text: "审核中" },
     rejected: { variant: "destructive", icon: XCircle, text: "已拒绝" },
-    suspended: { variant: "destructive", icon: XCircle, text: "已暂停" },
-    changes_requested: { variant: "warning", icon: Edit, text: "需修改" },
+    suspended: { variant: "destructive", icon: Shield, text: "已暂停" },
+    changes_requested: {
+      variant: "warning",
+      icon: AlertCircle,
+      text: "需修改",
+    },
   };
 
   return (
@@ -163,7 +135,9 @@ onMounted(fetchMyServers);
     <div class="flex justify-between items-center mb-6 mt-2">
       <div>
         <h1 class="text-2xl font-semibold">服务器列表</h1>
-        <p class="text-muted-foreground text-sm mt-1">管理你提交的所有服务器</p>
+        <p class="text-muted-foreground text-sm mt-1">
+          管理你提交的所有服务器，点击卡片可进入详情页
+        </p>
       </div>
 
       <Button size="sm" @click="navigateTo('/servers/create')">
@@ -201,15 +175,15 @@ onMounted(fetchMyServers);
           <div class="flex flex-col gap-2">
             <!-- 顶部信息 -->
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
+              <div class="w-full">
                 <div class="flex items-center gap-2">
-                  <h3 class="font-medium text-base truncate">
+                  <h3 class="font-medium text-base break-all">
                     {{ server.name }}
                   </h3>
 
                   <Badge
                     :variant="statusBadge(server.status).variant"
-                    class="text-xs px-2 py-0.5"
+                    class="text-xs px-2 py-0.5 ml-auto"
                   >
                     <component
                       :is="statusBadge(server.status).icon"
@@ -285,8 +259,8 @@ onMounted(fetchMyServers);
                 {{ new Date(server.reviewed_at).toLocaleDateString() }}
               </span>
 
-              <span>浏览 {{ server.total_views || 0 }}</span>
-              <span>收藏 {{ server.total_favorites || 0 }}</span>
+              <span>浏览 {{ server.server_views?.[0]?.count || 0 }}</span>
+              <span>收藏 {{ server.server_favorites?.[0]?.count || 0 }}</span>
             </div>
           </div>
         </CardContent>

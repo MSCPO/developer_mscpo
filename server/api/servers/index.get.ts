@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     const version = query.version as string;
     const tag = query.tag as string;
     const search = query.search as string;
-    const authentication = query.authentication as string; // 新增认证方式筛选
+    const authentication = query.authentication as string;
 
     let dbQuery = client
       .from("servers")
@@ -29,6 +29,8 @@ export default defineEventHandler(async (event) => {
         server_type,
         authentication,
         tags,
+        icon_url,
+        gallery,
         banner_url,
         created_at,
         server_views(count),
@@ -43,7 +45,6 @@ export default defineEventHandler(async (event) => {
       dbQuery = dbQuery.eq("server_type", serverType);
     }
 
-    // 新增：按认证方式筛选
     if (
       authentication &&
       authentication !== "all" &&
@@ -83,10 +84,12 @@ export default defineEventHandler(async (event) => {
         description: server.description,
         ip: server.ip_address,
         port: server.port,
-        version: server.version,
+        version: server.version || [],
         type: server.server_type,
-        authentication: server.authentication, // 新增认证方式
+        authentication: server.authentication,
         tags: server.tags || [],
+        icon: server.icon_url, // 服务器图标
+        gallery: server.gallery || [], // 画廊图片数组
         banner: server.banner_url,
         stats: {
           views: server.server_views?.[0]?.count || 0,

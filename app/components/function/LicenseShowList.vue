@@ -72,7 +72,7 @@ onMounted(() => {
             <AccordionTrigger>
               <span>
                 {{ license.title }}
-                <Badge v-if="license.must" variant="destructive"> 必须 </Badge>
+                <Badge v-if="license.must" variant="destructive"> 重要 </Badge>
               </span>
             </AccordionTrigger>
             <AccordionContent>
