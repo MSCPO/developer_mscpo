@@ -7,12 +7,37 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { onMounted, onUnmounted, ref } from "vue";
 
 const colorMode = useColorMode();
+const open = ref(false);
+
+// 监听可能导致下拉菜单应该关闭的事件
+const handlePageInteraction = () => {
+  // 关闭下拉菜单
+  open.value = false;
+};
+
+onMounted(() => {
+  // 监听滚动事件 - 当页面滚动时关闭下拉菜单
+  window.addEventListener('scroll', handlePageInteraction, { passive: true });
+  
+  // 监听触摸移动事件（移动端滚动/滑动）
+  window.addEventListener('touchmove', handlePageInteraction, { passive: true });
+  
+  // 监听窗口大小改变事件
+  window.addEventListener('resize', handlePageInteraction);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handlePageInteraction);
+  window.removeEventListener('touchmove', handlePageInteraction);
+  window.removeEventListener('resize', handlePageInteraction);
+});
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu v-model:open="open">
     <DropdownMenuTrigger as-child>
       <Button variant="outline" size="icon">
         <Icon

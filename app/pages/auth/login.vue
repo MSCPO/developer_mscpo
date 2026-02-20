@@ -35,7 +35,8 @@ const HandleLogin = async () => {
     if (error) throw error;
 
     toast.success("登录成功，正在跳转...");
-    navigateTo("/");
+    const redirectPath = route.query.redirect as string || '/'
+    navigateTo(redirectPath);
   } catch (error: any) {
     console.error("Login failed:", error);
 
