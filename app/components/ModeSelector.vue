@@ -20,19 +20,21 @@ const handlePageInteraction = () => {
 
 onMounted(() => {
   // 监听滚动事件 - 当页面滚动时关闭下拉菜单
-  window.addEventListener('scroll', handlePageInteraction, { passive: true });
-  
+  window.addEventListener("scroll", handlePageInteraction, { passive: true });
+
   // 监听触摸移动事件（移动端滚动/滑动）
-  window.addEventListener('touchmove', handlePageInteraction, { passive: true });
-  
+  window.addEventListener("touchmove", handlePageInteraction, {
+    passive: true,
+  });
+
   // 监听窗口大小改变事件
-  window.addEventListener('resize', handlePageInteraction);
+  window.addEventListener("resize", handlePageInteraction);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handlePageInteraction);
-  window.removeEventListener('touchmove', handlePageInteraction);
-  window.removeEventListener('resize', handlePageInteraction);
+  window.removeEventListener("scroll", handlePageInteraction);
+  window.removeEventListener("touchmove", handlePageInteraction);
+  window.removeEventListener("resize", handlePageInteraction);
 });
 </script>
 

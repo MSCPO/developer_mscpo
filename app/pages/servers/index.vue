@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import {
-  Edit,
-  Trash2,
   Eye,
   RefreshCw,
   Plus,
-  Loader2,
   CheckCircle,
   XCircle,
   Clock,
@@ -25,17 +22,13 @@ const supabase = useSupabaseClient();
 const loading = ref(true);
 const servers = ref<any[]>([]);
 
-const deleteDialogOpen = ref(false);
-const deleting = ref(false);
-const selectedServerId = ref<string | null>(null);
-
 // 获取当前登录用户
 const getCurrentUser = async () => {
   const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
     toast.error("请先登录");
-    navigateTo("/login");
+    navigateTo("/auth/login");
     return null;
   }
 
@@ -73,46 +66,37 @@ const fetchMyServers = async () => {
   }
 };
 
-// =============================
-// 重新提交审核
-// =============================
-const resubmitServer = async (serverId: string) => {
-  try {
-    const user = await getCurrentUser();
-    if (!user) return;
-
-    const { error } = await supabase
-      .from("servers")
-      .update({
-        status: "pending",
-        submitted_at: new Date().toISOString(),
-        reviewed_at: null,
-        rejection_reason: null,
-      })
-      .eq("id", serverId)
-      .eq("owner_id", user.id);
-
-    if (error) throw error;
-
-    toast.success("已重新提交审核");
-    await fetchMyServers();
-  } catch (error) {
-    console.error(error);
-    toast.error("操作失败，请重试");
-  }
-};
-
-// =============================
-// 状态 Badge
-// =============================
 const statusBadge = (status: string) => {
   const config = {
-    approved: { variant: "success", icon: CheckCircle, text: "已通过" },
-    pending: { variant: "warning", icon: Clock, text: "审核中" },
-    rejected: { variant: "destructive", icon: XCircle, text: "已拒绝" },
-    suspended: { variant: "destructive", icon: Shield, text: "已暂停" },
+    approved: {
+      variant: "default",
+      class: "bg-emerald-600 text-white hover:bg-emerald-600/90",
+      icon: CheckCircle,
+      text: "已通过",
+    },
+    pending: {
+      variant: "secondary",
+      class:
+        "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-transparent",
+      icon: Clock,
+      text: "审核中",
+    },
+    rejected: {
+      variant: "destructive",
+      class: "",
+      icon: XCircle,
+      text: "已拒绝",
+    },
+    suspended: {
+      variant: "destructive",
+      class: "bg-rose-700/90",
+      icon: Shield,
+      text: "已暂停",
+    },
     changes_requested: {
-      variant: "warning",
+      variant: "secondary",
+      class:
+        "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-transparent",
       icon: AlertCircle,
       text: "需修改",
     },
@@ -121,6 +105,7 @@ const statusBadge = (status: string) => {
   return (
     config[status as keyof typeof config] || {
       variant: "secondary",
+      class: "",
       icon: Eye,
       text: status,
     }
@@ -130,29 +115,86 @@ const statusBadge = (status: string) => {
 onMounted(fetchMyServers);
 </script>
 <template>
-  <div>
-    <!-- 页面头部 -->
-    <div class="flex justify-between items-center mb-6 mt-2">
-      <div>
-        <h1 class="text-2xl font-semibold">服务器列表</h1>
-        <p class="text-muted-foreground text-sm mt-1">
-          管理你提交的所有服务器，点击卡片可进入详情页
-        </p>
+  <div class="space-y-6">
+    <section
+      class="hero-grid glass-panel relative overflow-hidden rounded-[2rem] border-0 px-6 py-8 md:px-8"
+    >
+      <div
+        class="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/15 blur-3xl"
+      />
+      <div
+        class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
+      >
+        <div class="space-y-4">
+          <Badge variant="outline" class="rounded-full px-3 py-1">
+            <Server class="size-3.5" />
+            My Servers
+          </Badge>
+          <div>
+            <h1 class="text-3xl font-semibold tracking-tight md:text-4xl">
+              服务器列表
+            </h1>
+            <p
+              class="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base"
+            >
+              管理你提交的所有服务器，查看审核状态、驳回原因和基础表现数据。
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            class="rounded-full"
+            @click="fetchMyServers"
+          >
+            <RefreshCw class="mr-2 h-4 w-4" />
+            刷新列表
+          </Button>
+          <Button class="rounded-full" @click="navigateTo('/servers/create')">
+            <Plus class="mr-2 h-4 w-4" />
+            提交新服务器
+          </Button>
+        </div>
       </div>
+    </section>
 
-      <Button size="sm" @click="navigateTo('/servers/create')">
-        <Plus class="h-4 w-4 mr-1" />
-        提交新服务器
-      </Button>
-    </div>
-
-    <!-- 加载状态 -->
-    <div v-if="loading" class="flex justify-center py-10">
+    <div
+      v-if="loading"
+      class="glass-panel flex items-center justify-center rounded-[1.75rem] border-0 py-16"
+    >
       <Spinner class="size-6" />
     </div>
 
-    <!-- 空状态 -->
-    <Empty v-else-if="servers.length === 0" class="border border-dashed py-10">
+    <section v-else-if="servers.length > 0" class="grid gap-4 md:grid-cols-3">
+      <Card class="glass-panel border-0 shadow-none">
+        <CardContent class="p-5">
+          <p class="text-sm text-muted-foreground">服务器总数</p>
+          <p class="mt-2 text-3xl font-semibold">{{ servers.length }}</p>
+        </CardContent>
+      </Card>
+      <Card class="glass-panel border-0 shadow-none">
+        <CardContent class="p-5">
+          <p class="text-sm text-muted-foreground">审核中的项目</p>
+          <p class="mt-2 text-3xl font-semibold">
+            {{ servers.filter((item) => item.status === "pending").length }}
+          </p>
+        </CardContent>
+      </Card>
+      <Card class="glass-panel border-0 shadow-none">
+        <CardContent class="p-5">
+          <p class="text-sm text-muted-foreground">已通过项目</p>
+          <p class="mt-2 text-3xl font-semibold">
+            {{ servers.filter((item) => item.status === "approved").length }}
+          </p>
+        </CardContent>
+      </Card>
+    </section>
+
+    <Empty
+      v-else
+      class="glass-panel rounded-[1.75rem] border border-dashed py-14 shadow-none"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Server class="h-6 w-6" />
@@ -163,27 +205,50 @@ onMounted(fetchMyServers);
       </EmptyHeader>
     </Empty>
 
-    <!-- 服务器列表 -->
-    <div v-else class="space-y-3">
-      <Card
-        v-for="server in servers"
-        :key="server.id"
-        class="hover:shadow-sm transition"
-        @click="navigateTo(`/servers/${server.id}`)"
-      >
-        <CardContent>
-          <div class="flex flex-col gap-2">
-            <!-- 顶部信息 -->
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-full">
-                <div class="flex items-center gap-2">
-                  <h3 class="font-medium text-base break-all">
-                    {{ server.name }}
-                  </h3>
+    <Card
+      v-if="!loading && servers.length > 0"
+      class="glass-panel overflow-hidden rounded-[1.75rem] border-0 shadow-none"
+    >
+      <CardHeader class="">
+        <CardTitle>我的服务器</CardTitle>
+      </CardHeader>
+      <CardContent class="p-0">
+        <Table>
+          <TableHeader>
+            <TableRow class="bg-muted/35 hover:bg-muted/35">
+              <TableHead class="min-w-56">服务器</TableHead>
+              <TableHead class="min-w-44">状态</TableHead>
+              <TableHead class="min-w-44">标签</TableHead>
+              <TableHead class="text-right">浏览</TableHead>
+              <TableHead class="text-right">收藏</TableHead>
+              <TableHead class="text-right">投票</TableHead>
+              <TableHead class="min-w-32">提交时间</TableHead>
+              <TableHead class="min-w-32">审核时间</TableHead>
+            </TableRow>
+          </TableHeader>
 
+          <TableBody>
+            <TableRow
+              v-for="server in servers"
+              :key="server.id"
+              class="cursor-pointer align-top transition-colors hover:bg-muted/30"
+              @click="navigateTo(`/servers/${server.id}`)"
+            >
+              <TableCell class="min-w-56">
+                <div class="space-y-1.5">
+                  <p class="font-semibold text-foreground">{{ server.name }}</p>
+                  <p class="text-sm text-muted-foreground">
+                    {{ server.ip_address }}:{{ server.port }}
+                  </p>
+                </div>
+              </TableCell>
+
+              <TableCell class="min-w-44">
+                <div class="space-y-2">
                   <Badge
                     :variant="statusBadge(server.status).variant"
-                    class="text-xs px-2 py-0.5 ml-auto"
+                    :class="statusBadge(server.status).class"
+                    class="text-xs"
                   >
                     <component
                       :is="statusBadge(server.status).icon"
@@ -191,80 +256,70 @@ onMounted(fetchMyServers);
                     />
                     {{ statusBadge(server.status).text }}
                   </Badge>
+
+                  <p
+                    v-if="
+                      server.status === 'rejected' && server.rejection_reason
+                    "
+                    class="text-xs leading-5 text-destructive"
+                  >
+                    {{ server.rejection_reason }}
+                  </p>
+                  <p
+                    v-else-if="
+                      server.status === 'changes_requested' &&
+                      server.moderation_notes
+                    "
+                    class="text-xs leading-5 text-amber-700 dark:text-amber-300"
+                  >
+                    {{ server.moderation_notes }}
+                  </p>
                 </div>
+              </TableCell>
 
-                <p class="text-xs text-muted-foreground mt-1">
-                  {{ server.ip_address }}:{{ server.port }}
-                </p>
-              </div>
-            </div>
+              <TableCell class="min-w-44">
+                <div v-if="server.tags?.length" class="flex flex-wrap gap-2">
+                  <Badge
+                    v-for="tag in server.tags.slice(0, 3)"
+                    :key="tag"
+                    variant="outline"
+                    class="rounded-full text-xs"
+                  >
+                    {{ tag }}
+                  </Badge>
+                  <span
+                    v-if="server.tags.length > 3"
+                    class="text-xs text-muted-foreground"
+                  >
+                    +{{ server.tags.length - 3 }}
+                  </span>
+                </div>
+                <span v-else class="text-sm text-muted-foreground">无标签</span>
+              </TableCell>
 
-            <!-- 标签 -->
-            <div v-if="server.tags?.length" class="flex flex-wrap gap-1 mt-1">
-              <Badge
-                v-for="tag in server.tags.slice(0, 3)"
-                :key="tag"
-                variant="outline"
-                class="text-xs px-2 py-0.5"
-              >
-                {{ tag }}
-              </Badge>
-
-              <span
-                v-if="server.tags.length > 3"
-                class="text-xs text-muted-foreground"
-              >
-                +{{ server.tags.length - 3 }}
-              </span>
-            </div>
-
-            <!-- 拒绝提示 -->
-            <Alert
-              v-if="server.status === 'rejected' && server.rejection_reason"
-              class="mt-2 py-2"
-            >
-              <AlertTitle class="text-xs font-medium text-destructive">
-                拒绝原因
-              </AlertTitle>
-              <AlertDescription class="text-xs">
-                {{ server.rejection_reason }}
-              </AlertDescription>
-            </Alert>
-
-            <Alert
-              v-if="
-                server.status === 'changes_requested' && server.moderation_notes
-              "
-              class="mt-2 py-2"
-            >
-              <AlertTitle class="text-xs font-medium text-destructive">
-                需要修改
-              </AlertTitle>
-              <AlertDescription class="text-xs">
-                {{ server.moderation_notes }}
-              </AlertDescription>
-            </Alert>
-
-            <!-- 底部统计 -->
-            <div
-              class="flex flex-wrap gap-3 text-xs text-muted-foreground pt-2 border-t mt-2"
-            >
-              <span>
-                提交:
+              <TableCell class="text-right font-medium">
+                {{ server.server_views?.[0]?.count || 0 }}
+              </TableCell>
+              <TableCell class="text-right font-medium">
+                {{ server.server_favorites?.[0]?.count || 0 }}
+              </TableCell>
+              <TableCell class="text-right font-medium">
+                {{ server.server_votes?.[0]?.count || 0 }}
+              </TableCell>
+              <TableCell class="text-sm text-muted-foreground">
                 {{ new Date(server.submitted_at).toLocaleDateString() }}
-              </span>
-
-              <span v-if="server.reviewed_at">
-                审核:
-                {{ new Date(server.reviewed_at).toLocaleDateString() }}
-              </span>
-
-              <span>浏览 {{ server.server_views?.[0]?.count || 0 }}</span>
-              <span>收藏 {{ server.server_favorites?.[0]?.count || 0 }}</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+              </TableCell>
+              <TableCell class="text-sm text-muted-foreground">
+                {{
+                  server.reviewed_at
+                    ? new Date(server.reviewed_at).toLocaleDateString()
+                    : "等待中"
+                }}
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCcw } from "lucide-vue-next";
+import { BookOpenText, RefreshCcw, ShieldCheck } from "lucide-vue-next";
 
 const supabase = useSupabaseClient();
 
@@ -34,63 +34,106 @@ onMounted(() => {
 </script>
 
 <template>
-  <Card>
-    <CardHeader
-      class="flex flex-row items-center justify-between space-y-0 pb-2"
-    >
-      <div>
-        <CardTitle>协议</CardTitle>
-        <CardDescription> 平台提供服务时与用户达成的协定 </CardDescription>
-      </div>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label="refresh_l"
-        @click="GetLicenses"
-        :disabled="is_refreshing"
+  <Card class="glass-panel overflow-hidden border-0 shadow-none">
+    <CardHeader class="gap-5 border-b border-border/60 pb-6">
+      <div
+        class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
       >
-        <RefreshCcw
-          class="h-4 w-4"
-          :class="{ 'animate-spin': is_refreshing }"
-        />
-      </Button>
+        <div class="space-y-3">
+          <Badge variant="outline" class="w-fit rounded-full px-3 py-1">
+            <ShieldCheck class="size-3.5" />
+            Platform Rules
+          </Badge>
+          <div class="space-y-2">
+            <CardTitle class="text-2xl font-semibold tracking-tight">
+              平台协议中心
+            </CardTitle>
+            <CardDescription class="max-w-2xl text-sm leading-6">
+              集中展示 MSCPO 在提供服务时与用户达成的协议、约束和平台承诺。
+            </CardDescription>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          class="rounded-full"
+          aria-label="refresh_l"
+          @click="GetLicenses"
+          :disabled="is_refreshing"
+        >
+          <RefreshCcw
+            class="h-4 w-4"
+            :class="{ 'animate-spin': is_refreshing }"
+          />
+          刷新内容
+        </Button>
+      </div>
+      <div class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-2xl border border-border/60 bg-background/65 p-4">
+          <p class="text-sm text-muted-foreground">协议数量</p>
+          <p class="mt-2 text-3xl font-semibold">{{ licenses.length }}</p>
+        </div>
+        <div class="rounded-2xl border border-border/60 bg-background/65 p-4">
+          <p class="text-sm text-muted-foreground">重点协议</p>
+          <p class="mt-2 text-3xl font-semibold">
+            {{ licenses.filter((item) => item.must).length }}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-border/60 bg-background/65 p-4">
+          <p class="text-sm text-muted-foreground">更新方式</p>
+          <p class="mt-2 text-base font-semibold">按创建时间倒序同步</p>
+        </div>
+      </div>
     </CardHeader>
-    <CardContent>
-      <!-- 加载状态 -->
-      <div v-if="is_loading" class="flex justify-center items-center py-8">
+    <CardContent class="pt-6">
+      <div v-if="is_loading" class="flex items-center justify-center py-12">
         <Spinner class="size-6" />
       </div>
 
-      <!-- 内容区域 -->
       <div v-else>
-        <Accordion type="single" collapsible class="w-full">
+        <Accordion type="single" collapsible class="w-full space-y-3">
           <AccordionItem
             v-for="license in licenses"
             :key="license.id"
             :value="license.id"
+            class="overflow-hidden rounded-2xl border border-border/60 bg-background/70 px-5"
           >
-            <AccordionTrigger>
-              <span>
-                {{ license.title }}
-                <Badge v-if="license.must" variant="destructive"> 重要 </Badge>
-              </span>
+            <AccordionTrigger class="gap-4 py-5 text-left hover:no-underline">
+              <div class="flex min-w-0 items-center gap-4">
+                <div
+                  class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary"
+                >
+                  <BookOpenText class="size-5" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="truncate text-base font-medium">
+                      {{ license.title }}
+                    </span>
+                    <Badge v-if="license.must" variant="destructive">
+                      重点阅读
+                    </Badge>
+                  </div>
+                  <p class="mt-1 text-sm text-muted-foreground">
+                    点击展开查看完整条款
+                  </p>
+                </div>
+              </div>
             </AccordionTrigger>
-            <AccordionContent>
-              <div class="prose prose-sm max-w-none bg-muted/30 p-4 rounded-lg">
+            <AccordionContent class="pb-5">
+              <div
+                class="rounded-2xl border border-border/50 bg-muted/40 p-5 text-sm leading-7"
+              >
                 <MDC :value="license.content" />
               </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
 
-        <!-- 空状态 -->
         <div
           v-if="licenses.length === 0"
-          class="text-center py-8 text-muted-foreground"
+          class="rounded-2xl border border-dashed border-border/70 py-12 text-center text-muted-foreground"
         >
-          <div class="flex flex-col items-center gap-2">
-            <p>暂无协议数据</p>
-          </div>
+          <p>暂无协议数据</p>
         </div>
       </div>
     </CardContent>

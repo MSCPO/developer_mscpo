@@ -23,6 +23,7 @@ import {
   Users,
   Tag,
   Calendar,
+  Plus,
   X,
   Trash,
   Shield,
@@ -65,6 +66,8 @@ const editForm = ref({
   icon_url: "",
   gallery: [] as string[],
 });
+const versionInput = ref("");
+const newGalleryUrl = ref("");
 const originalForm = ref<any>(null);
 
 // 获取单个服务器统计
@@ -200,6 +203,23 @@ const handleUpdateVersions = (values: string[]) => {
   editForm.value.version = sortVersions(cleaned);
 };
 
+const addVersion = () => {
+  const value = versionInput.value.trim();
+  if (!value) return;
+
+  handleUpdateVersions([...editForm.value.version, value]);
+  versionInput.value = "";
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "等待中";
+  return new Date(value).toLocaleDateString();
+};
+
+const serverScore = computed(
+  () => stats.value.votes.up - stats.value.votes.down,
+);
+
 const isFormChanged = computed(() => {
   if (!originalForm.value) return false;
 
@@ -260,13 +280,15 @@ const copyIP = () => {
 };
 
 // 添加画廊图片
-const addGalleryImage = (url: string) => {
-  if (!url.trim()) return;
+const addGalleryImage = () => {
+  const url = newGalleryUrl.value.trim();
+  if (!url) return;
   if (editForm.value.gallery.length >= 10) {
     toast.error("最多只能添加10张图片");
     return;
   }
-  editForm.value.gallery.push(url.trim());
+  editForm.value.gallery.push(url);
+  newGalleryUrl.value = "";
 };
 
 // 删除画廊图片
@@ -279,27 +301,29 @@ const statusConfig: Record<string, any> = {
   pending: {
     label: "待审核",
     icon: Clock,
-    class: "bg-yellow-100 text-yellow-800",
+    class:
+      "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-300",
   },
   approved: {
     label: "已通过",
     icon: CheckCircle,
-    class: "bg-green-100 text-green-800",
+    class: "border-transparent bg-emerald-600 text-white",
   },
   rejected: {
     label: "已拒绝",
     icon: XCircle,
-    class: "bg-red-100 text-red-800",
+    class: "border-transparent bg-destructive text-white",
   },
   changes_requested: {
     label: "需修改",
     icon: AlertCircle,
-    class: "bg-orange-100 text-orange-800",
+    class:
+      "border-transparent bg-orange-500/15 text-orange-700 dark:text-orange-300",
   },
   suspended: {
     label: "已暂停",
     icon: Shield,
-    class: "bg-gray-100 text-gray-800",
+    class: "border-transparent bg-slate-600 text-white",
   },
 };
 
@@ -375,8 +399,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="container max-w-7xl mx-auto py-2 space-y-6">
-    <!-- 加载状态 -->
+  <div class="space-y-6 py-2">
     <div v-if="loading" class="flex justify-center py-20">
       <div class="flex flex-col items-center gap-3">
         <Spinner class="size-6" />
@@ -385,131 +408,166 @@ onMounted(() => {
     </div>
 
     <div v-else-if="server" class="space-y-6">
-      <!-- 顶部导航 -->
-      <div class="flex flex-wrap items-center justify-between">
-        <div class="flex items-center gap-2">
-          <Button variant="ghost" size="sm" @click="router.push('/servers')">
-            <ChevronLeft class="h-4 w-4 mr-1" />
-            返回服务器列表
-          </Button>
-          <span class="text-sm text-muted-foreground">/</span>
-          <span class="text-sm font-medium">{{ server.name }}</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <Button variant="outline" size="sm" @click="copyIP">
-            <Copy v-if="!copySuccess" class="h-4 w-4 mr-2" />
-            <CheckCircle v-else class="h-4 w-4 mr-2 text-green-500" />
-            复制IP
-          </Button>
-          <Button
-            :disabled="server.status !== 'approved'"
-            variant="outline"
-            size="sm"
-            @click="navigateTo(`/servers/${server.id}`)"
-          >
-            <ExternalLink class="h-4 w-4 mr-2" />
-            公开页面
-          </Button>
-        </div>
-      </div>
+      <section
+        class="hero-grid glass-panel relative overflow-hidden rounded-[2rem] border-0 px-6 py-8 md:px-8"
+      >
+        <div
+          class="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/15 blur-3xl"
+        />
+        <div class="relative space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                @click="router.push('/servers')"
+              >
+                <ChevronLeft class="h-4 w-4 mr-1" />
+                返回服务器列表
+              </Button>
+              <span class="text-sm text-muted-foreground">/</span>
+              <span class="text-sm font-medium">{{ server.name }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <Button variant="outline" size="sm" @click="copyIP">
+                <Copy v-if="!copySuccess" class="h-4 w-4 mr-2" />
+                <CheckCircle v-else class="h-4 w-4 mr-2 text-green-500" />
+                复制IP
+              </Button>
+              <Button
+                :disabled="server.status !== 'approved'"
+                variant="outline"
+                size="sm"
+                @click="
+                  navigateTo(`https://mscpo.com/servers/${server.id}`, {
+                    external: true,
+                  })
+                "
+              >
+                <ExternalLink class="h-4 w-4 mr-2" />
+                公开页面
+              </Button>
+            </div>
+          </div>
 
-      <!-- 服务器状态卡片 -->
-      <Card>
-        <CardContent class="w-full">
-          <div class="flex flex-col lg:flex-row items-start gap-6">
-            <!-- 服务器图标 -->
-            <div class="flex-shrink-0">
+          <div class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+            <div class="flex items-start gap-4">
               <div
-                class="w-20 h-20 bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl flex items-center justify-center overflow-hidden"
+                class="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-primary/20 to-primary/5"
               >
                 <img
                   v-if="server.icon_url"
                   :src="server.icon_url"
                   :alt="server.name"
-                  class="w-full h-full object-cover"
+                  class="h-full w-full object-cover"
                   @error="
                     $event.target.src = 'https://placehold.co/64x64?text=ICON'
                   "
                 />
                 <Server v-else class="h-10 w-10 text-primary" />
               </div>
-            </div>
 
-            <!-- 服务器信息 -->
-            <div class="flex-1 w-full">
-              <div class="flex items-center gap-3 mb-2">
-                <h1 class="text-2xl font-bold">{{ server.name }}</h1>
-                <Badge :class="statusConfig[server.status]?.class">
-                  <component
-                    :is="statusConfig[server.status]?.icon"
-                    class="h-3 w-3 mr-1"
-                  />
-                  {{ statusConfig[server.status]?.label }}
-                </Badge>
-              </div>
-              <div class="flex flex-col items-start gap-4 text-sm">
-                <span class="font-mono bg-muted px-3 py-1.5 rounded">
-                  {{ server.ip_address }}:{{ server.port }}
-                </span>
-                <span class="text-muted-foreground">
-                  {{
-                    server.version?.length
-                      ? server.version.join(" / ")
-                      : "未指定版本"
-                  }}
-                </span>
-              </div>
-
-              <!-- 拒绝原因显示 -->
-              <div
-                v-if="server.status === 'rejected' && server.rejection_reason"
-                class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg"
-              >
-                <p class="text-sm font-medium text-red-800 mb-1">拒绝原因：</p>
-                <p class="text-sm text-red-700">
-                  {{ server.rejection_reason }}
-                </p>
-              </div>
-
-              <!-- 修改要求显示 -->
-              <div
-                v-if="
-                  server.status === 'changes_requested' &&
-                  server.moderation_notes
-                "
-                class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg"
-              >
-                <p class="text-sm font-medium text-orange-800 mb-1">
-                  修改要求：
-                </p>
-                <p class="text-sm text-orange-700">
-                  {{ server.moderation_notes }}
-                </p>
-              </div>
-            </div>
-
-            <!-- 快速统计 
-            <div class="flex gap-6 lg:border-l lg:pl-6">
-              <div class="text-center">
-                <div class="text-2xl font-bold">{{ stats.views }}</div>
-                <div class="text-xs text-muted-foreground">浏览量</div>
-              </div>
-              <div class="text-center">
-                <div class="text-2xl font-bold">{{ stats.favorites }}</div>
-                <div class="text-xs text-muted-foreground">收藏</div>
-              </div>
-              <div class="text-center">
-                <div class="text-2xl font-bold">
-                  {{ stats.votes.up - stats.votes.down }}
+              <div class="min-w-0 flex-1 space-y-4">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" class="rounded-full px-3 py-1">
+                      服务器详情
+                    </Badge>
+                    <Badge :class="statusConfig[server.status]?.class">
+                      <component
+                        :is="statusConfig[server.status]?.icon"
+                        class="h-3 w-3 mr-1"
+                      />
+                      {{ statusConfig[server.status]?.label }}
+                    </Badge>
+                  </div>
+                  <div>
+                    <h1
+                      class="text-3xl font-semibold tracking-tight md:text-4xl"
+                    >
+                      {{ server.name }}
+                    </h1>
+                  </div>
                 </div>
-                <div class="text-xs text-muted-foreground">净好评</div>
-              </div>
-            </div>-->
-          </div>
-        </CardContent>
-      </Card>
 
-      <!-- 标签页导航 -->
+                <div class="flex flex-wrap gap-2 text-sm">
+                  <span
+                    class="rounded-full border border-border/60 bg-background/70 px-3 py-1.5 font-mono"
+                  >
+                    {{ server.ip_address }}:{{ server.port }}
+                  </span>
+                  <span
+                    class="rounded-full border border-border/60 bg-background/70 px-3 py-1.5 text-muted-foreground"
+                  >
+                    {{
+                      server.version?.length
+                        ? server.version.join(" / ")
+                        : "未指定版本"
+                    }}
+                  </span>
+                </div>
+
+                <Alert
+                  v-if="server.status === 'rejected' && server.rejection_reason"
+                  class="border-destructive/25 bg-destructive/8"
+                >
+                  <AlertTitle>拒绝原因</AlertTitle>
+                  <AlertDescription>{{
+                    server.rejection_reason
+                  }}</AlertDescription>
+                </Alert>
+
+                <Alert
+                  v-if="
+                    server.status === 'changes_requested' &&
+                    server.moderation_notes
+                  "
+                  class="border-amber-500/25 bg-amber-500/8"
+                >
+                  <AlertTitle class="text-amber-700 dark:text-amber-300">
+                    修改要求
+                  </AlertTitle>
+                  <AlertDescription>{{
+                    server.moderation_notes
+                  }}</AlertDescription>
+                </Alert>
+              </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              <Card class="border-border/60 bg-background/70 shadow-none">
+                <CardContent class="p-2">
+                  <p class="text-sm text-muted-foreground">浏览量</p>
+                  <p class="mt-2 text-3xl font-semibold">{{ stats.views }}</p>
+                </CardContent>
+              </Card>
+              <Card class="border-border/60 bg-background/70 shadow-none">
+                <CardContent class="p-2">
+                  <p class="text-sm text-muted-foreground">收藏量</p>
+                  <p class="mt-2 text-3xl font-semibold">
+                    {{ stats.favorites }}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card class="border-border/60 bg-background/70 shadow-none">
+                <CardContent class="p-2">
+                  <p class="text-sm text-muted-foreground">评论数</p>
+                  <p class="mt-2 text-3xl font-semibold">
+                    {{ stats.comments }}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card class="border-border/60 bg-background/70 shadow-none">
+                <CardContent class="p-2">
+                  <p class="text-sm text-muted-foreground">净好评</p>
+                  <p class="mt-2 text-3xl font-semibold">{{ serverScore }}</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <Tabs v-model="activeTab" class="space-y-4">
         <TabsList>
           <TabsTrigger value="overview">概览</TabsTrigger>
@@ -518,14 +576,12 @@ onMounted(() => {
           <TabsTrigger value="comments">评论管理</TabsTrigger>
         </TabsList>
 
-        <!-- 概览标签页 -->
         <TabsContent value="overview" class="space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- 左侧：服务器详情 -->
             <div class="lg:col-span-2 space-y-4">
-              <Card>
+              <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
-                  <CardTitle class="text-base">服务器描述</CardTitle>
+                  <CardTitle class="text-base">服务器简介</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p class="text-sm whitespace-pre-wrap">
@@ -534,7 +590,7 @@ onMounted(() => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
                   <CardTitle class="text-base">服务器标签</CardTitle>
                 </CardHeader>
@@ -557,7 +613,10 @@ onMounted(() => {
                 </CardContent>
               </Card>
 
-              <Card v-if="server.gallery?.length > 0">
+              <Card
+                v-if="server.gallery?.length > 0"
+                class="glass-panel border-0 shadow-none"
+              >
                 <CardHeader>
                   <CardTitle class="text-base"
                     >服务器截图 ({{ server.gallery.length }})</CardTitle
@@ -590,24 +649,23 @@ onMounted(() => {
               </Card>
             </div>
 
-            <!-- 右侧：服务器信息卡片 -->
             <div class="space-y-4">
-              <Card>
+              <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
                   <CardTitle class="text-sm">服务器信息</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-3 text-sm">
                   <div class="flex justify-between">
                     <span class="text-muted-foreground">提交时间</span>
-                    <span>{{
-                      new Date(server.submitted_at).toLocaleDateString()
-                    }}</span>
+                    <span>{{ formatDate(server.submitted_at) }}</span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-muted-foreground">最后更新</span>
-                    <span>{{
-                      new Date(server.updated_at).toLocaleDateString()
-                    }}</span>
+                    <span>{{ formatDate(server.updated_at) }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-muted-foreground">最近审核</span>
+                    <span>{{ formatDate(server.reviewed_at) }}</span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-muted-foreground">服务器类型</span>
@@ -636,9 +694,9 @@ onMounted(() => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
-                  <CardTitle class="text-sm">数据统计</CardTitle>
+                  <CardTitle class="text-sm">反馈数据</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div class="grid grid-cols-2 gap-4">
@@ -672,7 +730,36 @@ onMounted(() => {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card class="glass-panel border-0 shadow-none">
+                <CardHeader>
+                  <CardTitle class="text-sm">运营提示</CardTitle>
+                </CardHeader>
+                <CardContent class="space-y-3 text-sm">
+                  <div
+                    class="rounded-2xl border border-border/60 bg-background/70 p-4"
+                  >
+                    <p class="font-medium">公开描述</p>
+                    <p class="mt-1 text-muted-foreground">
+                      当前描述长度为 {{ server.description?.length || 0 }}
+                      个字符，适合继续补充玩法亮点和长期运营信息。
+                    </p>
+                  </div>
+                  <div
+                    class="rounded-2xl border border-border/60 bg-background/70 p-4"
+                  >
+                    <p class="font-medium">版本展示</p>
+                    <p class="mt-1 text-muted-foreground">
+                      {{
+                        server.version?.length
+                          ? `目前展示 ${server.version.length} 个版本信息。`
+                          : "当前未填写版本信息，建议补充以帮助玩家筛选。"
+                      }}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
                   <CardTitle class="text-sm">快速操作</CardTitle>
                 </CardHeader>
@@ -728,9 +815,8 @@ onMounted(() => {
           </div>
         </TabsContent>
 
-        <!-- 编辑信息标签页 -->
         <TabsContent value="edit">
-          <Card>
+          <Card class="glass-panel border-0 shadow-none">
             <CardHeader>
               <CardTitle>编辑服务器信息</CardTitle>
               <CardDescription>
@@ -741,17 +827,15 @@ onMounted(() => {
               <CardContent class="space-y-6">
                 <!-- 服务器名称 -->
                 <div class="space-y-2">
-                  <Label for="name"
-                    >服务器名称 <span class="text-destructive">*</span></Label
-                  >
+                  <Label for="name" class="required-field">服务器名称</Label>
                   <Input id="name" v-model="editForm.name" placeholder="" />
                 </div>
 
                 <!-- IP和端口 -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div class="md:col-span-3 space-y-2">
-                    <Label for="ip_address"
-                      >服务器IP <span class="text-destructive">*</span></Label
+                    <Label for="ip_address" class="required-field"
+                      >服务器IP</Label
                     >
                     <Input
                       id="ip_address"
@@ -811,9 +895,7 @@ onMounted(() => {
 
                 <!-- 游戏版本 -->
                 <div class="space-y-2">
-                  <Label for="version"
-                    >支持版本 <span class="text-destructive">*</span></Label
-                  >
+                  <Label for="version" class="required-field">支持版本</Label>
                   <TagsInput v-model="editForm.version" class="w-full">
                     <TagsInputItem
                       v-for="item in editForm.version"
@@ -823,18 +905,29 @@ onMounted(() => {
                       <TagsInputItemText />
                       <TagsInputItemDelete />
                     </TagsInputItem>
-
-                    <TagsInputInput
-                      placeholder="输入版本后回车"
-                      :add-on-blur="false"
-                    />
+                    <div class="flex w-full gap-2">
+                      <Input
+                        class="w-full"
+                        v-model="versionInput"
+                        placeholder="输入版本号"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        @click="addVersion"
+                      >
+                        <Plus class="mr-2 h-4 w-4" />
+                        添加版本
+                      </Button>
+                    </div>
                   </TagsInput>
                 </div>
 
                 <!-- 服务器描述 -->
                 <div class="space-y-2">
-                  <Label for="description"
-                    >服务器描述 <span class="text-destructive">*</span></Label
+                  <Label for="description" class="required-field"
+                    >服务器描述</Label
                   >
                   <Textarea
                     id="description"
@@ -946,21 +1039,15 @@ onMounted(() => {
                   <Label>服务器截图</Label>
                   <div class="flex gap-2">
                     <Input
-                      ref="galleryInput"
+                      v-model="newGalleryUrl"
                       type="url"
                       placeholder="https://example.com/screenshot.jpg"
-                      @keyup.enter="
-                        addGalleryImage(
-                          ($event.target as HTMLInputElement).value,
-                        )
-                      "
+                      @keyup.enter.prevent="addGalleryImage"
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      @click="
-                        addGalleryImage(($refs.galleryInput as any)?.value)
-                      "
+                      @click="addGalleryImage"
                     >
                       添加
                     </Button>
@@ -1017,27 +1104,44 @@ onMounted(() => {
           </Card>
         </TabsContent>
 
-        <!-- 数据分析标签页 -->
         <TabsContent value="analytics">
-          <Card>
+          <Card class="glass-panel border-0 shadow-none">
             <CardHeader>
-              <CardTitle>浏览量趋势</CardTitle>
-              <CardDescription> 最近7天服务器浏览量 </CardDescription>
+              <CardTitle>数据分析</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <div
-                class="h-80 flex items-center justify-center border-2 border-dashed rounded-lg"
+                class="rounded-2xl border border-border/60 bg-background/70 p-5"
               >
-                <BarChart3 class="h-8 w-8 text-muted-foreground mb-2" />
-                <p class="text-muted-foreground">图表组件待集成</p>
+                <p class="text-sm text-muted-foreground">总浏览</p>
+                <p class="mt-2 text-3xl font-semibold">{{ stats.views }}</p>
+              </div>
+              <div
+                class="rounded-2xl border border-border/60 bg-background/70 p-5"
+              >
+                <p class="text-sm text-muted-foreground">总收藏</p>
+                <p class="mt-2 text-3xl font-semibold">{{ stats.favorites }}</p>
+              </div>
+              <div
+                class="rounded-2xl border border-border/60 bg-background/70 p-5"
+              >
+                <p class="text-sm text-muted-foreground">好评</p>
+                <p class="mt-2 text-3xl font-semibold">{{ stats.votes.up }}</p>
+              </div>
+              <div
+                class="rounded-2xl border border-border/60 bg-background/70 p-5"
+              >
+                <p class="text-sm text-muted-foreground">差评</p>
+                <p class="mt-2 text-3xl font-semibold">
+                  {{ stats.votes.down }}
+                </p>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <!-- 评论管理标签页 -->
         <TabsContent value="comments">
-          <Card>
+          <Card class="glass-panel border-0 shadow-none">
             <CardHeader>
               <CardTitle>评论管理</CardTitle>
               <CardDescription>
@@ -1056,3 +1160,11 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.required-field::after {
+  content: "*";
+  color: hsl(var(--destructive));
+  margin-left: 4px;
+}
+</style>

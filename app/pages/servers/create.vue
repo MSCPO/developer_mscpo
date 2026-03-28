@@ -45,6 +45,7 @@ const formData = ref({
   icon_url: "",
   gallery: [] as string[],
 });
+const versionInput = ref("");
 
 // 错误状态
 const errors = ref({
@@ -104,6 +105,14 @@ const handleUpdateVersions = (values: string[]) => {
   }
 
   formData.value.version = sortVersions(cleaned);
+};
+
+const addVersion = () => {
+  const value = versionInput.value.trim();
+  if (!value) return;
+
+  handleUpdateVersions([...formData.value.version, value]);
+  versionInput.value = "";
 };
 
 // 认证方式选项
@@ -484,10 +493,23 @@ onMounted(() => {
               </TagsInputItem>
 
               <TagsInputInput
-                placeholder="输入版本后回车"
+                v-model="versionInput"
+                placeholder="输入版本号"
                 :add-on-blur="false"
+                @keydown.enter.prevent="addVersion"
               />
             </TagsInput>
+            <div class="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                @click="addVersion"
+              >
+                <Plus class="mr-2 h-4 w-4" />
+                添加版本
+              </Button>
+            </div>
           </div>
 
           <!-- 服务器类型 -->
