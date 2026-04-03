@@ -9,6 +9,9 @@ const loading = ref(false);
 const email = ref("");
 const password = ref("");
 const username = ref("");
+const captchaToken = ref("");
+const captchaResetKey = ref(0);
+const runtimeConfig = useRuntimeConfig();
 
 // 使用 Supabase 用户
 const user = useSupabaseUser();
@@ -27,8 +30,18 @@ watch(
 );
 
 const HandleRegister = async () => {
+  if (!runtimeConfig.public.hcaptchaSiteKey) {
+    toast.error("当前未配置 hCaptcha，请先完成站点配置");
+    return;
+  }
+
   if (password.value.length < 6) {
     toast.error("密码长度至少为6位");
+    return;
+  }
+
+  if (!captchaToken.value) {
+    toast.error("请先完成人机验证");
     return;
   }
 
@@ -38,6 +51,7 @@ const HandleRegister = async () => {
       email: email.value,
       password: password.value,
       options: {
+        captchaToken: captchaToken.value,
         data: {
           username: username.value,
           full_name: username.value,
@@ -49,10 +63,11 @@ const HandleRegister = async () => {
     if (error) throw error;
 
     if (data.user && !data.user.identities?.length) {
+      captchaResetKey.value += 1;
       toast.error("该邮箱已被注册");
       return;
     }
-    localStorage.setItem("pendingEmail", email);
+    localStorage.setItem("pendingEmail", email.value);
     toast.success("请检查您的邮箱以验证账户");
     navigateTo("/auth/login");
   } catch (error: any) {
@@ -70,6 +85,7 @@ const HandleRegister = async () => {
       errorMessage = "请求过于频繁，请稍后再试";
     }
 
+    captchaResetKey.value += 1;
     toast.error(errorMessage);
   } finally {
     loading.value = false;
@@ -134,11 +150,17 @@ const HandleRegister = async () => {
             />
           </div>
 
+          <HCaptchaField
+            v-model="captchaToken"
+            :reset-key="captchaResetKey"
+            @error="toast.error"
+          />
+
           <!-- 注册按钮 -->
           <Button
             variant="default"
             type="submit"
-            :disabled="loading"
+            :disabled="loading || !captchaToken"
             class="w-full"
           >
             <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />

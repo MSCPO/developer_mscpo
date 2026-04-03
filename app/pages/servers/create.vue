@@ -4,7 +4,9 @@ import {
   Loader2,
   Plus,
   X,
+  Edit,
   Server,
+  Clock,
   ChevronLeft,
   ChevronRight,
   Globe,
@@ -17,6 +19,7 @@ import {
   WifiOff,
   UserRoundKey,
   FingerprintPattern,
+  Shield,
 } from "lucide-vue-next";
 
 definePageMeta({
@@ -25,9 +28,9 @@ definePageMeta({
 useHead({ title: "提交服务器" });
 
 const supabase = useSupabaseClient();
-const user = useSupabaseUser();
 
-const loading = ref(true);
+const pageLoading = ref(true);
+const submitting = ref(false);
 const step = ref(1);
 
 // 表单数据
@@ -51,9 +54,35 @@ const versionInput = ref("");
 const errors = ref({
   name: "",
   ip_address: "",
+  port: "",
+  version: "",
+  server_type: "",
+  authentication: "",
   description: "",
   tags: "",
+  website_url: "",
+  icon_url: "",
+  banner_url: "",
+  gallery: "",
 });
+
+const resetErrors = () => {
+  errors.value = {
+    name: "",
+    ip_address: "",
+    port: "",
+    version: "",
+    server_type: "",
+    authentication: "",
+    description: "",
+    tags: "",
+    website_url: "",
+    icon_url: "",
+    banner_url: "",
+    gallery: "",
+  };
+};
+
 const handleIconError = (e: Event) => {
   const target = e.target as HTMLImageElement;
   target.src = "https://placehold.co/64x64?text=ICON";
@@ -112,7 +141,20 @@ const addVersion = () => {
   if (!value) return;
 
   handleUpdateVersions([...formData.value.version, value]);
+  errors.value.version = "";
   versionInput.value = "";
+};
+
+const ipPattern =
+  /^(\d{1,3}\.){3}\d{1,3}$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
+
+const isValidHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
 };
 
 // 认证方式选项
@@ -151,7 +193,7 @@ const showTagDropdown = ref(false);
 // 获取标签列表
 const fetchTags = async () => {
   try {
-    loading.value = true;
+    pageLoading.value = true;
     const { data, error } = await supabase
       .from("server_tags")
       .select("*")
@@ -163,7 +205,7 @@ const fetchTags = async () => {
   } catch (error) {
     console.error("获取标签失败:", error);
   } finally {
-    loading.value = false;
+    pageLoading.value = false;
   }
 };
 
@@ -186,6 +228,7 @@ const addTag = (tagName: string) => {
   }
   tagSearch.value = "";
   showTagDropdown.value = false;
+  errors.value.tags = "";
 };
 
 // 移除标签
@@ -205,7 +248,19 @@ const addGalleryImage = () => {
     return;
   }
 
+  if (formData.value.gallery.includes(url)) {
+    toast.error("该截图已添加");
+    return;
+  }
+
+  if (!isValidHttpUrl(url)) {
+    errors.value.gallery = "请输入有效的截图 URL";
+    toast.error("请输入有效的截图 URL");
+    return;
+  }
+
   formData.value.gallery.push(url);
+  errors.value.gallery = "";
   newGalleryUrl.value = ""; // 清空输入框
 };
 
@@ -215,11 +270,10 @@ const removeGalleryImage = (index: number) => {
 };
 
 // 验证表单
-const validateForm = () => {
+const validateStepOne = () => {
   let isValid = true;
-  errors.value = { name: "", ip_address: "", description: "", tags: "" };
+  resetErrors();
 
-  // 验证服务器名称
   if (!formData.value.name.trim()) {
     errors.value.name = "服务器名称不能为空";
     isValid = false;
@@ -231,8 +285,6 @@ const validateForm = () => {
     isValid = false;
   }
 
-  const ipPattern =
-    /^(\d{1,3}\.){3}\d{1,3}$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
   if (!formData.value.ip_address.trim()) {
     errors.value.ip_address = "服务器IP不能为空";
     isValid = false;
@@ -241,7 +293,42 @@ const validateForm = () => {
     isValid = false;
   }
 
-  // 验证描述
+  if (
+    !Number.isInteger(formData.value.port) ||
+    formData.value.port < 1 ||
+    formData.value.port > 65535
+  ) {
+    errors.value.port = "端口必须在 1 到 65535 之间";
+    isValid = false;
+  }
+
+  if (!formData.value.version.length) {
+    errors.value.version = "请至少添加一个支持版本";
+    isValid = false;
+  }
+
+  if (!formData.value.server_type) {
+    errors.value.server_type = "请选择服务器类型";
+    isValid = false;
+  }
+
+  if (!formData.value.authentication) {
+    errors.value.authentication = "请选择认证方式";
+    isValid = false;
+  }
+
+  return isValid;
+};
+
+const validateStepTwo = () => {
+  let isValid = true;
+  errors.value.description = "";
+  errors.value.tags = "";
+  errors.value.website_url = "";
+  errors.value.icon_url = "";
+  errors.value.banner_url = "";
+  errors.value.gallery = "";
+
   if (!formData.value.description.trim()) {
     errors.value.description = "服务器描述不能为空";
     isValid = false;
@@ -253,14 +340,70 @@ const validateForm = () => {
     isValid = false;
   }
 
-  // 验证标签
   if (formData.value.tags.length === 0) {
     errors.value.tags = "至少选择一个标签";
     isValid = false;
   }
 
+  if (
+    formData.value.website_url.trim() &&
+    !isValidHttpUrl(formData.value.website_url.trim())
+  ) {
+    errors.value.website_url = "请输入有效的网站 URL";
+    isValid = false;
+  }
+
+  if (
+    formData.value.icon_url.trim() &&
+    !isValidHttpUrl(formData.value.icon_url.trim())
+  ) {
+    errors.value.icon_url = "请输入有效的图标 URL";
+    isValid = false;
+  }
+
+  if (
+    formData.value.banner_url.trim() &&
+    !isValidHttpUrl(formData.value.banner_url.trim())
+  ) {
+    errors.value.banner_url = "请输入有效的横幅 URL";
+    isValid = false;
+  }
+
+  if (
+    newGalleryUrl.value.trim() &&
+    !isValidHttpUrl(newGalleryUrl.value.trim())
+  ) {
+    errors.value.gallery = "请输入有效的截图 URL";
+    isValid = false;
+  }
+
   return isValid;
 };
+
+const validateForm = () => {
+  const stepOneValid = validateStepOne();
+  const stepTwoValid = validateStepTwo();
+  return stepOneValid && stepTwoValid;
+};
+
+const normalizePayload = () => ({
+  name: formData.value.name.trim(),
+  description: formData.value.description.trim(),
+  ip_address: formData.value.ip_address.trim(),
+  port: formData.value.port,
+  version: formData.value.version || [],
+  server_type: formData.value.server_type,
+  authentication: formData.value.authentication,
+  website_url: formData.value.website_url.trim() || null,
+  tags: formData.value.tags,
+  banner_url: formData.value.banner_url.trim() || null,
+  icon_url: formData.value.icon_url.trim() || null,
+  gallery: [
+    ...new Set(
+      formData.value.gallery.map((item) => item.trim()).filter(Boolean),
+    ),
+  ],
+});
 
 // 提交服务器
 const submitServer = async () => {
@@ -269,7 +412,7 @@ const submitServer = async () => {
     return;
   }
 
-  loading.value = true;
+  submitting.value = true;
 
   try {
     const {
@@ -281,21 +424,11 @@ const submitServer = async () => {
       return;
     }
 
+    const payload = normalizePayload();
     const { data, error } = await supabase
       .from("servers")
       .insert({
-        name: formData.value.name,
-        description: formData.value.description,
-        ip_address: formData.value.ip_address,
-        port: formData.value.port,
-        version: formData.value.version || [],
-        server_type: formData.value.server_type,
-        authentication: formData.value.authentication,
-        website_url: formData.value.website_url || null,
-        tags: formData.value.tags,
-        banner_url: formData.value.banner_url || null,
-        icon_url: formData.value.icon_url || null,
-        gallery: formData.value.gallery || [],
+        ...payload,
         owner_id: user.id,
         created_by: user.id,
         status: "pending",
@@ -311,47 +444,22 @@ const submitServer = async () => {
   } catch (error: any) {
     toast.error(error.message || "提交失败");
   } finally {
-    loading.value = false;
+    submitting.value = false;
   }
 };
 
 // 下一步
 const nextStep = () => {
   if (step.value === 1) {
-    if (
-      !formData.value.name ||
-      !formData.value.ip_address ||
-      !formData.value.authentication ||
-      !formData.value.server_type ||
-      !Array.isArray(formData.value.version) ||
-      formData.value.version.length === 0
-    ) {
+    if (!validateStepOne()) {
       toast.error("请完善服务器基本信息");
       return;
     }
+  }
 
-    // 验证服务器名称
-    if (!formData.value.name.trim()) {
-      errors.value.name = "服务器名称不能为空";
-      isValid = false;
-    } else if (formData.value.name.length < 3) {
-      errors.value.name = "服务器名称至少3个字符";
-      isValid = false;
-    } else if (formData.value.name.length > 50) {
-      errors.value.name = "服务器名称不能超过50个字符";
-      isValid = false;
-    }
-
-    const ipPattern =
-      /^(\d{1,3}\.){3}\d{1,3}$|^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+$/;
-
-    // 验证IP地址
-    if (!formData.value.ip_address.trim()) {
-      errors.value.ip_address = "服务器IP不能为空";
-      return;
-    }
-    if (!ipPattern.test(formData.value.ip_address)) {
-      errors.value.ip_address = "请输入有效的IP地址或域名";
+  if (step.value === 2) {
+    if (!validateStepTwo()) {
+      toast.error("请完善服务器详细信息");
       return;
     }
   }
@@ -379,7 +487,7 @@ onMounted(() => {
     </p>
   </div>
 
-  <div v-if="loading" class="flex justify-center py-16">
+  <div v-if="pageLoading" class="flex justify-center py-16">
     <Spinner class="size-6" />
   </div>
   <div v-else>
@@ -471,6 +579,9 @@ onMounted(() => {
                 min="1"
                 max="65535"
               />
+              <p v-if="errors.port" class="text-xs text-destructive">
+                {{ errors.port }}
+              </p>
               <p class="text-xs text-muted-foreground">默认25565</p>
             </div>
           </div>
@@ -478,38 +589,43 @@ onMounted(() => {
           <!-- 服务器版本 -->
           <div class="space-y-2">
             <Label for="version" class="required-field">支持版本</Label>
-            <TagsInput
-              :model-value="formData.version"
-              @update:model-value="handleUpdateVersions"
-              class="w-full"
-            >
+            <TagsInput :model-value="formData.version" class="w-full">
               <TagsInputItem
                 v-for="item in formData.version"
                 :key="item"
                 :value="item"
               >
                 <TagsInputItemText />
-                <TagsInputItemDelete />
+                <TagsInputItemDelete
+                  @click="
+                    handleUpdateVersions(
+                      formData.version.filter((version) => version !== item),
+                    )
+                  "
+                />
               </TagsInputItem>
-
-              <TagsInputInput
-                v-model="versionInput"
-                placeholder="输入版本号"
-                :add-on-blur="false"
-                @keydown.enter.prevent="addVersion"
-              />
+              <div class="flex w-full gap-2">
+                <Input
+                  id="version"
+                  class="w-full"
+                  v-model="versionInput"
+                  placeholder="输入版本号"
+                  @keydown.enter.prevent="addVersion"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  @click="addVersion"
+                >
+                  <Plus class="mr-2 h-4 w-4" />
+                  添加版本
+                </Button>
+              </div>
             </TagsInput>
-            <div class="flex justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="addVersion"
-              >
-                <Plus class="mr-2 h-4 w-4" />
-                添加版本
-              </Button>
-            </div>
+            <p v-if="errors.version" class="text-xs text-destructive">
+              {{ errors.version }}
+            </p>
           </div>
 
           <!-- 服务器类型 -->
@@ -532,6 +648,9 @@ onMounted(() => {
                 {{ type.label }}
               </Button>
             </div>
+            <p v-if="errors.server_type" class="text-xs text-destructive">
+              {{ errors.server_type }}
+            </p>
           </div>
 
           <div class="space-y-2">
@@ -560,6 +679,9 @@ onMounted(() => {
                 </div>
               </Button>
             </div>
+            <p v-if="errors.authentication" class="text-xs text-destructive">
+              {{ errors.authentication }}
+            </p>
           </div>
         </CardContent>
         <CardFooter class="flex justify-end">
@@ -669,6 +791,9 @@ onMounted(() => {
               type="url"
               placeholder="https://example.com"
             />
+            <p v-if="errors.website_url" class="text-xs text-destructive">
+              {{ errors.website_url }}
+            </p>
             <p class="text-xs text-muted-foreground">
               可选，如果有关联网站请填写
             </p>
@@ -683,6 +808,9 @@ onMounted(() => {
               type="url"
               placeholder="https://example.com/icon.png"
             />
+            <p v-if="errors.icon_url" class="text-xs text-destructive">
+              {{ errors.icon_url }}
+            </p>
             <p class="text-xs text-muted-foreground">
               建议尺寸 64x64 像素，支持 PNG、JPG、GIF 格式
             </p>
@@ -709,6 +837,9 @@ onMounted(() => {
               v-model="formData.banner_url"
               placeholder="https://example.com/banner.png"
             />
+            <p v-if="errors.banner_url" class="text-xs text-destructive">
+              {{ errors.banner_url }}
+            </p>
             <p class="text-xs text-muted-foreground">
               可选，建议尺寸 468x60 像素
             </p>
@@ -744,6 +875,9 @@ onMounted(() => {
                 添加
               </Button>
             </div>
+            <p v-if="errors.gallery" class="text-xs text-destructive">
+              {{ errors.gallery }}
+            </p>
             <p class="text-xs text-muted-foreground">
               最多添加10张截图，建议尺寸 1920x1080，支持 JPG、PNG、WEBP 格式
             </p>
@@ -826,7 +960,13 @@ onMounted(() => {
               </div>
               <div>
                 <p class="text-sm text-muted-foreground">游戏版本</p>
-                <p>{{ formData.version || "未指定" }}</p>
+                <p>
+                  {{
+                    formData.version.length
+                      ? formData.version.join(" / ")
+                      : "未指定"
+                  }}
+                </p>
               </div>
               <div>
                 <p class="text-sm text-muted-foreground">服务器类型</p>
@@ -904,12 +1044,12 @@ onMounted(() => {
           </Button>
           <Button
             type="submit"
-            :disabled="loading"
+            :disabled="submitting"
             size="lg"
             class="bg-green-600 hover:bg-green-700"
           >
-            <Loader2 v-if="loading" class="mr-2 h-4 w-4 animate-spin" />
-            {{ loading ? "提交中..." : "确认提交审核" }}
+            <Loader2 v-if="submitting" class="mr-2 h-4 w-4 animate-spin" />
+            {{ submitting ? "提交中..." : "确认提交审核" }}
           </Button>
         </CardFooter>
       </Card>

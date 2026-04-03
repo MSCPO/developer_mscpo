@@ -8,6 +8,10 @@ useHead({ title: "登录" });
 const loading = ref(false);
 const email = ref("");
 const password = ref("");
+const captchaToken = ref("");
+const captchaResetKey = ref(0);
+const route = useRoute();
+const runtimeConfig = useRuntimeConfig();
 
 // 使用 Supabase 用户
 const user = useSupabaseUser();
@@ -25,11 +29,24 @@ watch(
 );
 
 const HandleLogin = async () => {
+  if (!runtimeConfig.public.hcaptchaSiteKey) {
+    toast.error("当前未配置 hCaptcha，请先完成站点配置");
+    return;
+  }
+
+  if (!captchaToken.value) {
+    toast.error("请先完成人机验证");
+    return;
+  }
+
   loading.value = true;
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.value,
       password: password.value,
+      options: {
+        captchaToken: captchaToken.value,
+      },
     });
 
     if (error) throw error;
@@ -51,6 +68,7 @@ const HandleLogin = async () => {
       errorMessage = "当前用户已被封禁，请联系管理员";
     }
 
+    captchaResetKey.value += 1;
     toast.error(errorMessage);
   } finally {
     loading.value = false;
@@ -110,10 +128,16 @@ const HandleLogin = async () => {
             />
           </div>
 
+          <HCaptchaField
+            v-model="captchaToken"
+            :reset-key="captchaResetKey"
+            @error="toast.error"
+          />
+
           <Button
             variant="default"
             type="submit"
-            :disabled="loading"
+            :disabled="loading || !captchaToken"
             class="w-full"
           >
             <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
