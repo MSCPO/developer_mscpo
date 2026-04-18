@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronsUpDown } from "lucide-vue-next";
-import { computed } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   DropdownMenu,
@@ -28,6 +28,24 @@ const props = defineProps<{
 const { isMobile } = useSidebar();
 const route = useRoute();
 const router = useRouter();
+
+const supabase = useSupabaseClient();
+const isModerator = ref(false);
+
+onMounted(async () => {
+  try {
+    const { data, error } = await supabase.rpc('is_moderator');
+    if (!error) {
+      isModerator.value = !!data;
+    } else {
+      isModerator.value = false;
+      // Optional: log error for debugging
+      // console.error('Failed to check moderator:', error);
+    }
+  } catch (err) {
+    isModerator.value = false;
+  }
+});
 
 const activeProject = computed(() => {
   const matchedProject = props.projects
@@ -90,6 +108,13 @@ const activeProject = computed(() => {
             </div>
             {{ project.name }}
           </DropdownMenuItem>
+            <DropdownMenuItem
+              v-if="isModerator"
+              class="gap-2 p-2 text-red-600 hover:text-red-800"
+              @click="router.push('/moderate')"
+            >
+              <span class="font-semibold">审核管理</span>
+            </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>

@@ -255,7 +255,7 @@
       </Card>
 
       <!-- 审核操作区 -->
-      <Card class="border-2 border-primary/20">
+      <Card class="border-2 border-primary/20" v-if="server.status === 'pending'">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Shield class="h-5 w-5 text-primary" />

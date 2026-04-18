@@ -337,6 +337,13 @@ const checkModerator = async () => {
 
 // 获取待审核服务器列表
 const fetchServers = async () => {
+  console.log("fetchServers called", {
+    currentPage: currentPage.value,
+    pageSize: pageSize.value,
+    from: (currentPage.value - 1) * pageSize.value,
+    to: (currentPage.value - 1) * pageSize.value + pageSize.value - 1,
+    filters: JSON.parse(JSON.stringify(filters.value))
+  });
   loading.value = true;
   try {
     let query = supabase.from("servers").select(
@@ -522,14 +529,15 @@ onMounted(async () => {
   await fetchServers();
 });
 
-watch(
-  filters,
-  () => {
-    currentPage.value = 1;
-    fetchServers();
-  },
-  { deep: true },
-);
+// 拆分为两个 watcher，确保动作原子性
+watch(filters, () => {
+  currentPage.value = 1;
+  fetchServers();
+}, { deep: true });
+
+watch(currentPage, () => {
+  fetchServers();
+});
 
 const getUsername = (owner: any) => {
   if (!owner) return "未知用户";
@@ -539,4 +547,10 @@ const getUsername = (owner: any) => {
     "未知用户"
   );
 };
+
+// --- 修复分页：currentPage变化时自动请求
+watch(currentPage, () => {
+  fetchServers();
+});
+
 </script>
