@@ -533,37 +533,6 @@ onMounted(() => {
                 </Alert>
               </div>
             </div>
-
-            <div class="grid gap-3 sm:grid-cols-2">
-              <Card class="border-border/60 bg-background/70 shadow-none">
-                <CardContent class="p-2">
-                  <p class="text-sm text-muted-foreground">浏览量</p>
-                  <p class="mt-2 text-3xl font-semibold">{{ stats.views }}</p>
-                </CardContent>
-              </Card>
-              <Card class="border-border/60 bg-background/70 shadow-none">
-                <CardContent class="p-2">
-                  <p class="text-sm text-muted-foreground">收藏量</p>
-                  <p class="mt-2 text-3xl font-semibold">
-                    {{ stats.favorites }}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card class="border-border/60 bg-background/70 shadow-none">
-                <CardContent class="p-2">
-                  <p class="text-sm text-muted-foreground">评论数</p>
-                  <p class="mt-2 text-3xl font-semibold">
-                    {{ stats.comments }}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card class="border-border/60 bg-background/70 shadow-none">
-                <CardContent class="p-2">
-                  <p class="text-sm text-muted-foreground">净好评</p>
-                  <p class="mt-2 text-3xl font-semibold">{{ serverScore }}</p>
-                </CardContent>
-              </Card>
-            </div>
           </div>
         </div>
       </section>
@@ -729,36 +698,6 @@ onMounted(() => {
                   </div>
                 </CardContent>
               </Card>
-
-              <Card class="glass-panel border-0 shadow-none">
-                <CardHeader>
-                  <CardTitle class="text-sm">运营提示</CardTitle>
-                </CardHeader>
-                <CardContent class="space-y-3 text-sm">
-                  <div
-                    class="rounded-2xl border border-border/60 bg-background/70 p-4"
-                  >
-                    <p class="font-medium">公开描述</p>
-                    <p class="mt-1 text-muted-foreground">
-                      当前描述长度为 {{ server.description?.length || 0 }}
-                      个字符，适合继续补充玩法亮点和长期运营信息。
-                    </p>
-                  </div>
-                  <div
-                    class="rounded-2xl border border-border/60 bg-background/70 p-4"
-                  >
-                    <p class="font-medium">版本展示</p>
-                    <p class="mt-1 text-muted-foreground">
-                      {{
-                        server.version?.length
-                          ? `目前展示 ${server.version.length} 个版本信息。`
-                          : "当前未填写版本信息，建议补充以帮助玩家筛选。"
-                      }}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
               <Card class="glass-panel border-0 shadow-none">
                 <CardHeader>
                   <CardTitle class="text-sm">快速操作</CardTitle>

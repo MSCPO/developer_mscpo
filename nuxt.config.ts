@@ -45,7 +45,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: "MSCPO创作者平台",
-      titleTemplate: "%s | MSCPO_CP",
+      titleTemplate: "%s | MSCPO Creator",
       viewport:
         'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"',
       meta: [

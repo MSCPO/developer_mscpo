@@ -42,10 +42,10 @@ const secondaryAction = computed(() =>
 </script>
 
 <template>
-  <div class="min-h-svh px-4 py-4 md:px-6 md:py-6">
-    <div class="page-shell space-y-6">
+  <div class="min-h-svh">
+    <div class="page-shell">
       <header
-        class="glass-panel flex items-center justify-between rounded-[1.5rem] px-4 py-3 md:px-6"
+        class="glass-panel flex items-center justify-between border-b border-primary px-4 py-3 md:px-6"
       >
         <NuxtLink to="/" class="flex min-w-0 items-center gap-3">
           <img
@@ -79,7 +79,7 @@ const secondaryAction = computed(() =>
       </header>
 
       <section
-        class="hero-grid h-full glass-panel relative overflow-hidden rounded-[2rem] border-0 px-6 py-10 md:px-10 md:py-12"
+        class="hero-grid h-full glass-panel relative overflow-hidden border-0 px-6 py-10 md:px-10 md:py-12"
       >
         <div
           class="absolute inset-y-0 right-0 hidden w-1/2 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_45%),radial-gradient(circle_at_70%_55%,rgba(45,212,191,0.22),transparent_35%)] lg:block"
@@ -90,7 +90,7 @@ const secondaryAction = computed(() =>
           <div class="space-y-6">
             <Badge variant="outline" class="rounded-full px-3 py-1">
               <Globe class="size-3.5" />
-              面向服主、内容创作者与项目运营者
+              严选服务器
             </Badge>
             <div class="space-y-4">
               <h1

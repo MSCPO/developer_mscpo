@@ -342,7 +342,7 @@ const fetchServers = async () => {
     pageSize: pageSize.value,
     from: (currentPage.value - 1) * pageSize.value,
     to: (currentPage.value - 1) * pageSize.value + pageSize.value - 1,
-    filters: JSON.parse(JSON.stringify(filters.value))
+    filters: JSON.parse(JSON.stringify(filters.value)),
   });
   loading.value = true;
   try {
@@ -530,10 +530,14 @@ onMounted(async () => {
 });
 
 // 拆分为两个 watcher，确保动作原子性
-watch(filters, () => {
-  currentPage.value = 1;
-  fetchServers();
-}, { deep: true });
+watch(
+  filters,
+  () => {
+    currentPage.value = 1;
+    fetchServers();
+  },
+  { deep: true },
+);
 
 watch(currentPage, () => {
   fetchServers();
@@ -552,5 +556,4 @@ const getUsername = (owner: any) => {
 watch(currentPage, () => {
   fetchServers();
 });
-
 </script>

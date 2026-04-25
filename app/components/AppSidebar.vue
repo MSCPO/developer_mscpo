@@ -32,11 +32,6 @@ type NavItem = {
 const projectNavItems: { [key: string]: NavItem[] } = {
   "/": [
     {
-      title: "首页",
-      url: "/",
-      icon: Compass,
-    },
-    {
       title: "工作台",
       url: "/dashboard",
       icon: House,
@@ -73,7 +68,7 @@ const currentNavItems = computed(() => {
 </script>
 
 <template>
-  <Sidebar variant="inset">
+  <Sidebar class="border-r border-primary">
     <SidebarHeader>
       <ProjectSwitcher :projects="projects" />
     </SidebarHeader>

@@ -233,48 +233,6 @@ onMounted(fetchDashboardData);
 </script>
 
 <template>
-  <section
-    class="hero-grid glass-panel relative overflow-hidden rounded-[2rem] border-0 px-6 py-8 md:px-10 md:py-10"
-  >
-    <div
-      class="absolute right-0 top-0 h-56 w-56 rounded-full bg-primary/15 blur-3xl"
-    />
-    <div
-      class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
-    >
-      <div class="space-y-6">
-        <div class="flex flex-wrap gap-3">
-          <Button class="rounded-full px-5" @click="navigateTo('/servers')">
-            查看我的服务器
-            <ArrowRight class="size-4" />
-          </Button>
-          <Button
-            variant="outline"
-            class="rounded-full px-5"
-            @click="navigateTo('/servers/create')"
-          >
-            提交新服务器
-          </Button>
-        </div>
-      </div>
-
-      <div class="grid gap-3 sm:grid-cols-2 lg:w-[28rem]">
-        <Card class="border-border/60 bg-background/70 shadow-none">
-          <CardContent class="p-5">
-            <p class="text-sm text-muted-foreground">我的项目数</p>
-            <p class="mt-2 text-3xl font-semibold">{{ myServers.length }}</p>
-          </CardContent>
-        </Card>
-        <Card class="border-border/60 bg-background/70 shadow-none">
-          <CardContent class="p-5">
-            <p class="text-sm text-muted-foreground">审核通过率</p>
-            <p class="mt-2 text-3xl font-semibold">{{ approvalRate }}%</p>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  </section>
-
   <section v-if="loading" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
     <Card v-for="n in 4" :key="n" class="glass-panel border-0 shadow-none">
       <CardContent class="p-6">
@@ -318,76 +276,6 @@ onMounted(fetchDashboardData);
     <LayoutDashboard class="h-4 w-4" />
     <AlertTitle>登录后可查看你的专属数据</AlertTitle>
   </Alert>
-
-  <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-    <!--  <Card class="glass-panel border-0 shadow-none">
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2">
-          <BarChart3 class="size-5 text-primary" />
-          最近 6 个月提交趋势
-        </CardTitle>
-        <CardDescription>
-          观察你的提交节奏，判断近期内容发布是否稳定。
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div class="grid h-72 grid-cols-6 items-end gap-3">
-          <div
-            v-for="item in monthlyTrend"
-            :key="item.label"
-            class="flex h-full flex-col justify-end gap-3"
-          >
-            <div class="text-center text-xs font-medium text-foreground">
-              {{ item.count }}
-            </div>
-            <div class="relative flex-1 rounded-full bg-muted/50">
-              <div
-                class="absolute inset-x-0 bottom-0 rounded-full bg-primary/85"
-                :style="{
-                  height: `${Math.max((item.count / maxTrendCount) * 100, item.count ? 16 : 0)}%`,
-                }"
-              />
-            </div>
-            <div class="text-center text-xs text-muted-foreground">
-              {{ item.label }}
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card> -->
-
-    <Card class="glass-panel border-0 shadow-none">
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2">
-          <Activity class="size-5 text-primary" />
-          当前审核状态分布
-        </CardTitle>
-        <CardDescription>
-          了解你的项目现在分别停留在哪个阶段。
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <div
-          v-for="item in statusBreakdown"
-          :key="item.key"
-          class="space-y-2 rounded-2xl border border-border/60 bg-background/70 p-4"
-        >
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <p class="font-medium">{{ item.label }}</p>
-              <p class="text-sm text-muted-foreground">
-                {{ item.value }} 个项目
-              </p>
-            </div>
-            <p class="text-sm font-semibold text-foreground">
-              {{ item.percent }}%
-            </p>
-          </div>
-          <Progress :model-value="item.percent" class="h-2" />
-        </div>
-      </CardContent>
-    </Card>
-  </div>
 
   <div class="grid gap-6 xl:grid-cols-[1fr_1fr]">
     <Card class="glass-panel border-0 shadow-none">
@@ -441,49 +329,6 @@ onMounted(fetchDashboardData);
           class="rounded-2xl border border-dashed border-border/70 py-12 text-center text-muted-foreground"
         >
           你还没有可统计的项目数据，先去提交第一台服务器。
-        </div>
-      </CardContent>
-    </Card>
-
-    <Card class="glass-panel border-0 shadow-none">
-      <CardHeader>
-        <CardTitle>最近平台动态</CardTitle>
-        <CardDescription>
-          这里会显示平台最近收到的提交、审核结果和规则更新。
-        </CardDescription>
-      </CardHeader>
-      <CardContent class="space-y-3">
-        <div
-          v-for="item in platformActivities"
-          :key="`${item.type}-${item.title}-${item.time}`"
-          class="flex gap-4 rounded-2xl border border-border/60 bg-background/70 p-4"
-        >
-          <div
-            class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary"
-          >
-            <component :is="activityMeta[item.type].icon" class="size-5" />
-          </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="font-medium">{{ item.title }}</p>
-              <Badge variant="outline">{{
-                activityMeta[item.type].label
-              }}</Badge>
-            </div>
-            <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              {{ item.description }}
-            </p>
-            <p class="mt-2 text-xs text-muted-foreground">
-              {{ new Date(item.time).toLocaleString() }}
-            </p>
-          </div>
-        </div>
-
-        <div
-          v-if="!platformActivities.length"
-          class="rounded-2xl border border-dashed border-border/70 py-12 text-center text-muted-foreground"
-        >
-          暂无最近动态。
         </div>
       </CardContent>
     </Card>

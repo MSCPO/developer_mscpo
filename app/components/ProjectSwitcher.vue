@@ -34,7 +34,7 @@ const isModerator = ref(false);
 
 onMounted(async () => {
   try {
-    const { data, error } = await supabase.rpc('is_moderator');
+    const { data, error } = await supabase.rpc("is_moderator");
     if (!error) {
       isModerator.value = !!data;
     } else {
@@ -108,13 +108,13 @@ const activeProject = computed(() => {
             </div>
             {{ project.name }}
           </DropdownMenuItem>
-            <DropdownMenuItem
-              v-if="isModerator"
-              class="gap-2 p-2 text-red-600 hover:text-red-800"
-              @click="router.push('/moderate')"
-            >
-              <span class="font-semibold">审核管理</span>
-            </DropdownMenuItem>
+          <DropdownMenuItem
+            v-if="isModerator"
+            class="gap-2 p-2 text-red-600 hover:text-red-800"
+            @click="router.push('/moderate')"
+          >
+            <span class="font-semibold">审核管理</span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>

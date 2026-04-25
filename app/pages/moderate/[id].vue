@@ -8,9 +8,7 @@
 
     <!-- 加载状态 -->
     <div v-if="loading" class="flex justify-center py-16">
-      <div
-        class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
-      ></div>
+      <Spinner />
     </div>
 
     <!-- 错误状态 -->
@@ -255,7 +253,10 @@
       </Card>
 
       <!-- 审核操作区 -->
-      <Card class="border-2 border-primary/20" v-if="server.status === 'pending'">
+      <Card
+        class="border-2 border-primary/20"
+        v-if="server.status === 'pending'"
+      >
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Shield class="h-5 w-5 text-primary" />

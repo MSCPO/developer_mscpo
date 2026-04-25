@@ -117,7 +117,7 @@ onMounted(fetchMyServers);
 <template>
   <div class="space-y-6">
     <section
-      class="hero-grid glass-panel relative overflow-hidden rounded-[2rem] border-0 px-6 py-8 md:px-8"
+      class="relative overflow-hidden rounded-[2rem] border-0 px-6 py-8 md:px-8"
     >
       <div
         class="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/15 blur-3xl"
@@ -126,19 +126,10 @@ onMounted(fetchMyServers);
         class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
       >
         <div class="space-y-4">
-          <Badge variant="outline" class="rounded-full px-3 py-1">
-            <Server class="size-3.5" />
-            My Servers
-          </Badge>
           <div>
             <h1 class="text-3xl font-semibold tracking-tight md:text-4xl">
               服务器列表
             </h1>
-            <p
-              class="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base"
-            >
-              管理你提交的所有服务器，查看审核状态、驳回原因和基础表现数据。
-            </p>
           </div>
         </div>
 
@@ -166,59 +157,17 @@ onMounted(fetchMyServers);
       <Spinner class="size-6" />
     </div>
 
-    <section v-else-if="servers.length > 0" class="grid gap-4 md:grid-cols-3">
-      <Card class="glass-panel border-0 shadow-none">
-        <CardContent class="p-5">
-          <p class="text-sm text-muted-foreground">服务器总数</p>
-          <p class="mt-2 text-3xl font-semibold">{{ servers.length }}</p>
-        </CardContent>
-      </Card>
-      <Card class="glass-panel border-0 shadow-none">
-        <CardContent class="p-5">
-          <p class="text-sm text-muted-foreground">审核中的项目</p>
-          <p class="mt-2 text-3xl font-semibold">
-            {{ servers.filter((item) => item.status === "pending").length }}
-          </p>
-        </CardContent>
-      </Card>
-      <Card class="glass-panel border-0 shadow-none">
-        <CardContent class="p-5">
-          <p class="text-sm text-muted-foreground">已通过项目</p>
-          <p class="mt-2 text-3xl font-semibold">
-            {{ servers.filter((item) => item.status === "approved").length }}
-          </p>
-        </CardContent>
-      </Card>
-    </section>
-
-    <Empty
-      v-else
-      class="glass-panel rounded-[1.75rem] border border-dashed py-14 shadow-none"
-    >
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Server class="h-6 w-6" />
-        </EmptyMedia>
-        <EmptyTitle class="text-base font-medium">
-          还没有提交过服务器
-        </EmptyTitle>
-      </EmptyHeader>
-    </Empty>
-
     <Card
       v-if="!loading && servers.length > 0"
-      class="glass-panel overflow-hidden rounded-[1.75rem] border-0 shadow-none"
+      class="glass-panel overflow-x-auto rounded-[1.75rem] border-0 shadow-none"
     >
-      <CardHeader class="">
-        <CardTitle>我的服务器</CardTitle>
-      </CardHeader>
       <CardContent class="p-0">
         <Table>
           <TableHeader>
             <TableRow class="bg-muted/35 hover:bg-muted/35">
-              <TableHead class="min-w-56">服务器</TableHead>
-              <TableHead class="min-w-44">状态</TableHead>
-              <TableHead class="min-w-44">标签</TableHead>
+              <TableHead>服务器</TableHead>
+              <TableHead>状态</TableHead>
+              <TableHead>标签</TableHead>
               <TableHead class="text-right">浏览</TableHead>
               <TableHead class="text-right">收藏</TableHead>
               <TableHead class="text-right">投票</TableHead>
@@ -234,7 +183,7 @@ onMounted(fetchMyServers);
               class="cursor-pointer align-top transition-colors hover:bg-muted/30"
               @click="navigateTo(`/servers/${server.id}`)"
             >
-              <TableCell class="min-w-56">
+              <TableCell class="min-w-24">
                 <div class="space-y-1.5">
                   <p class="font-semibold text-foreground">{{ server.name }}</p>
                   <p class="text-sm text-muted-foreground">
@@ -243,7 +192,7 @@ onMounted(fetchMyServers);
                 </div>
               </TableCell>
 
-              <TableCell class="min-w-44">
+              <TableCell>
                 <div class="space-y-2">
                   <Badge
                     :variant="statusBadge(server.status).variant"
@@ -277,7 +226,7 @@ onMounted(fetchMyServers);
                 </div>
               </TableCell>
 
-              <TableCell class="min-w-44">
+              <TableCell>
                 <div v-if="server.tags?.length" class="flex flex-wrap gap-2">
                   <Badge
                     v-for="tag in server.tags.slice(0, 3)"

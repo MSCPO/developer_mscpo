@@ -3,13 +3,12 @@
     <AppSidebar />
     <SidebarInset>
       <header
-        class="sticky inset-x-0 top-0 isolate z-20 flex shrink-0 items-center px-3 pt-3 md:px-5"
+        class="sticky border-b border-primary inset-x-0 top-0 isolate z-20 flex shrink-0 items-center"
       >
         <div
-          class="page-shell glass-panel flex h-16 w-full items-center gap-3 rounded-[1.5rem] px-4 md:px-6"
+          class="page-shell glass-panel flex h-16 w-full items-center gap-3 px-4 md:px-6"
         >
-          <SidebarTrigger class="-ml-1 rounded-full border border-border/60" />
-          <Separator orientation="vertical" class="hidden h-5 md:block" />
+          <SidebarTrigger class="-ml-1" />
           <NavHeader />
           <div class="ml-auto flex items-center gap-2">
             <ModeSelector />
