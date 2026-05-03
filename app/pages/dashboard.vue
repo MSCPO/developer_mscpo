@@ -33,38 +33,12 @@ const fetchDashboardData = async () => {
   loading.value = true;
 
   try {
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      userMissing.value = true;
-      myServers.value = [];
-    } else {
-      userMissing.value = false;
-
-      const { data, error } = await supabase
-        .from("servers")
-        .select(
-          `*,
-            server_views(count),
-            server_favorites(count),
-            server_votes(count)
-          `,
-        )
-        .eq("owner_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      myServers.value = data || [];
-    }
-
     const [
+      { data: { user }, error: userError },
       { data: recentServers, error: recentServersError },
       { data: licenses, error: licenseError },
     ] = await Promise.all([
+      supabase.auth.getUser(),
       supabase
         .from("servers")
         .select("id, name, status, submitted_at, reviewed_at")
@@ -79,6 +53,26 @@ const fetchDashboardData = async () => {
 
     if (recentServersError) throw recentServersError;
     if (licenseError) throw licenseError;
+
+    if (userError || !user) {
+      userMissing.value = true;
+      myServers.value = [];
+    } else {
+      userMissing.value = false;
+      const { data, error } = await supabase
+        .from("servers")
+        .select(
+          `*,
+            server_views(count),
+            server_favorites(count),
+            server_votes(count)
+          `,
+        )
+        .eq("owner_id", user.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      myServers.value = data || [];
+    }
 
     const serverActivities = (recentServers || []).map((item) => ({
       title:

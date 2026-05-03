@@ -434,7 +434,7 @@ const fetchServers = async () => {
   }
 };
 
-// 获取统计数据
+// 获取统计数据（并行查询）
 const fetchStats = async () => {
   try {
     const statuses = [
@@ -444,13 +444,18 @@ const fetchStats = async () => {
       "changes_requested",
       "suspended",
     ];
-    for (const status of statuses) {
-      const { count, error } = await supabase
-        .from("servers")
-        .select("*", { count: "exact", head: true })
-        .eq("status", status);
+    const results = await Promise.all(
+      statuses.map((status) =>
+        supabase
+          .from("servers")
+          .select("*", { count: "exact", head: true })
+          .eq("status", status)
+      )
+    );
+    for (let i = 0; i < statuses.length; i++) {
+      const { count, error } = results[i];
       if (!error) {
-        stats.value[status] = count || 0;
+        stats.value[statuses[i]] = count || 0;
       }
     }
   } catch (error) {
@@ -525,8 +530,7 @@ const statusConfig: Record<string, any> = {
 
 onMounted(async () => {
   await checkModerator();
-  await fetchStats();
-  await fetchServers();
+  await Promise.all([fetchStats(), fetchServers()]);
 });
 
 // 拆分为两个 watcher，确保动作原子性
@@ -538,10 +542,6 @@ watch(
   },
   { deep: true },
 );
-
-watch(currentPage, () => {
-  fetchServers();
-});
 
 const getUsername = (owner: any) => {
   if (!owner) return "未知用户";

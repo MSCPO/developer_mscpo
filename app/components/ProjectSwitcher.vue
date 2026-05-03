@@ -34,15 +34,12 @@ const isModerator = ref(false);
 
 onMounted(async () => {
   try {
-    const { data, error } = await supabase.rpc("is_moderator");
-    if (!error) {
-      isModerator.value = !!data;
-    } else {
-      isModerator.value = false;
-      // Optional: log error for debugging
-      // console.error('Failed to check moderator:', error);
-    }
-  } catch (err) {
+    const [{ data: mod, error: modErr }, { data: adm, error: admErr }] = await Promise.all([
+      supabase.rpc("is_moderator"),
+    ]);
+    if (!modErr) isModerator.value = !!mod;
+    if (!admErr) isAdmin.value = !!adm;
+  } catch {
     isModerator.value = false;
   }
 });

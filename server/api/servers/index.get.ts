@@ -3,6 +3,9 @@ import { serverSupabaseClient } from "#supabase/server";
 
 export default defineEventHandler(async (event) => {
   try {
+    setHeaders(event, {
+      "Cache-Control": "public, max-age=60, s-maxage=120",
+    });
     const client = await serverSupabaseClient(event);
 
     const query = getQuery(event);

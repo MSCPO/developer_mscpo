@@ -3,6 +3,10 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-05-15",
+  experimental: {
+    inlineSSRStyles: true,
+    typedPages: true,
+  },
   nitro: {
     preset: "cloudflare_pages",
     routeRules: {
@@ -20,7 +24,6 @@ export default defineNuxtConfig({
   modules: [
     "shadcn-nuxt",
     "@nuxtjs/color-mode",
-    "@nuxtjs/mdc",
     "@nuxtjs/supabase",
   ],
   css: ["~/assets/css/tailwind.css"],
