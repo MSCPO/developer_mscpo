@@ -45,7 +45,7 @@ const secondaryAction = computed(() =>
   <div class="min-h-svh">
     <div class="page-shell">
       <header
-        class="glass-panel flex items-center justify-between border-b border-primary px-4 py-3 md:px-6"
+        class="flex items-center justify-between border-b border-primary px-4 py-3 md:px-6"
       >
         <NuxtLink to="/" class="flex min-w-0 items-center gap-3">
           <img
@@ -58,9 +58,6 @@ const secondaryAction = computed(() =>
             alt="MSCPO Logo"
             class="hidden h-10 w-auto object-contain dark:block"
           />
-          <div class="hidden sm:block">
-            <p class="text-sm font-semibold">社区创作者平台</p>
-          </div>
         </NuxtLink>
 
         <div class="flex items-center gap-2">
@@ -79,7 +76,7 @@ const secondaryAction = computed(() =>
       </header>
 
       <section
-        class="hero-grid h-full glass-panel relative overflow-hidden border-0 px-6 py-10 md:px-10 md:py-12"
+        class="hero-grid h-screen relative overflow-hidden border-0 px-6 py-10 md:px-10 md:py-12"
       >
         <div
           class="absolute inset-y-0 right-0 hidden w-1/2 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_45%),radial-gradient(circle_at_70%_55%,rgba(45,212,191,0.22),transparent_35%)] lg:block"

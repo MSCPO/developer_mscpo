@@ -23,7 +23,12 @@ export default defineEventHandler(async (event) => {
         gallery,
         banner_url,
         website_url,
+        is_member,
+        is_featured,
+        featured_until,
+        owner_id,
         created_at,
+        updated_at,
         server_views(count),
         server_favorites(count),
         server_votes(count)
@@ -76,10 +81,14 @@ export default defineEventHandler(async (event) => {
         type: server.server_type,
         authentication: server.authentication,
         tags: server.tags || [],
-        icon: server.icon_url, // 服务器图标
-        gallery: server.gallery || [], // 画廊图片数组
+        icon: server.icon_url,
+        gallery: server.gallery || [],
         banner: server.banner_url,
         website: server.website_url,
+        isMember: server.is_member,
+        isFeatured: server.is_featured,
+        featuredUntil: server.featured_until,
+        ownerId: server.owner_id,
         stats: {
           views: server.server_views?.[0]?.count || 0,
           favorites: server.server_favorites?.[0]?.count || 0,
@@ -102,6 +111,7 @@ export default defineEventHandler(async (event) => {
             },
           })) || [],
         createdAt: server.created_at,
+        updatedAt: server.updated_at,
       },
     };
   } catch (error: any) {

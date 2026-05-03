@@ -5,6 +5,16 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-05-15",
   nitro: {
     preset: "cloudflare_pages",
+    routeRules: {
+      "/api/servers/**": {
+        cors: true,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
+          "Access-Control-Allow-Headers": "*",
+        },
+      },
+    },
   },
   devtools: { enabled: true },
   modules: [
