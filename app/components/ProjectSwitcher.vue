@@ -38,7 +38,6 @@ onMounted(async () => {
       supabase.rpc("is_moderator"),
     ]);
     if (!modErr) isModerator.value = !!mod;
-    if (!admErr) isAdmin.value = !!adm;
   } catch {
     isModerator.value = false;
   }

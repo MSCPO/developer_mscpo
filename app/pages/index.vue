@@ -15,6 +15,17 @@ definePageMeta({
 useHead({ title: "首页" });
 
 const user = useSupabaseUser();
+const route = useRoute();
+
+onMounted(() => {
+  const tokenHash = route.query.token_hash;
+  const type = route.query.type;
+  const next = (route.query.next as string) || "/auth/update-password";
+
+  if (tokenHash && type === "recovery") {
+    navigateTo(`/auth/confirm?token_hash=${tokenHash}&type=recovery&next=${next}`);
+  }
+});
 
 const primaryAction = computed(() =>
   user.value
